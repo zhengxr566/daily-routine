@@ -172,6 +172,11 @@ li.is-done .title{color:var(--done);text-decoration:line-through;text-decoration
 .lib-item .acts{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none}
 .mini{border:0;border-radius:11px;padding:6px 14px;font:600 13.5px var(--f-body);cursor:pointer;background:linear-gradient(140deg,var(--accent-2) -40%,var(--accent) 70%);color:var(--on-accent);box-shadow:0 4px 12px -6px color-mix(in srgb,var(--accent) 70%,transparent)}
 .mini:active{transform:scale(.96)}
+.mini.ghost{background:var(--accent-soft);color:var(--accent);box-shadow:none}
+.pickrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.restsec ul{margin-top:2px}
+.c.add{border:1.5px dashed var(--line);background:none}
+.c.add:hover{border-color:var(--cc);background:var(--cbg)}
 .tag{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
 .steps{margin:0;padding-left:20px;font-size:14px;display:flex;flex-direction:column;gap:8px;line-height:1.65}
 /* year calendar page */
@@ -283,7 +288,7 @@ li.is-fut .chk:hover{border-color:var(--line-2)}
 .restsec h2{margin-bottom:8px}
 li .edit,li .del{padding:6px 7px;flex:none}
 .chips-rest{display:flex;flex-wrap:wrap;gap:6px}
-.chips-rest .chip{background:var(--surface);color:var(--muted)}
+.chips-rest .chip{background:var(--surface);color:var(--fg)}
 /* week calendar page */
 .wlabel{font-size:20px!important;min-width:0!important;flex:1}
 .wkcard{padding:6px 8px 8px}
@@ -370,8 +375,8 @@ li .edit,li .del{padding:6px 7px;flex:none}
   </div>
   <div class="ystats" id="wStats"></div>
   <div class="card wkcard"><div class="wk" id="wk"></div></div>
-  <div class="wlegend"><span><i class="c done"></i>完成</span><span><i class="c todo"></i>待打卡</span><span><i class="c plan"></i>计划</span><span><i class="c rest">休</i>休息</span></div>
-  <p class="note">点过去和今天的格子打卡；点未来的格子让习惯那天<b>休息</b>或恢复。<br>点日期进入那一天，点 ＋ 给那天加一项。</p>
+  <div class="wlegend"><span><i class="c add"></i>没安排</span><span><i class="c plan"></i>已安排</span><span><i class="c todo"></i>待打卡</span><span><i class="c done"></i>完成</span></div>
+  <p class="note">每天默认是空的，点空格子把习惯加到那天。<br>过去和今天：空 → 待打卡 → 完成 → 空；未来：空 ⇄ 已安排。<br>点日期进入那一天，点 ＋ 给那天加一项。</p>
 </main>
 
 <!-- ============ page: habit library ============ -->
@@ -408,7 +413,7 @@ li .edit,li .del{padding:6px 7px;flex:none}
     <div class="calwrap"><div class="cal" id="cal" aria-label="模板时间表，点空白处添加"></div></div>
   </div>
   <div class="pacts">
-    <button class="btn" id="pApply" type="button">全部加入 Routine</button>
+    <button class="btn" id="pApply" type="button">排进今天</button>
     <button class="btn ghost" id="pDup" type="button">复制一份</button>
   </div>
   <p class="note"><button class="del" id="pDel" type="button">删除这个模板</button></p>
@@ -523,6 +528,7 @@ const fromMin=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60);
 const approx=x=>x.when||('约 '+x.start);
 // bring older saved data up to the current shape
 function normalize(){
+  migratePlans(false);
   for(const x of [...tasks,...library]){if(!x.cat)x.cat='life';if(x.time&&!x.when)x.when=x.time;delete x.time}
   patterns=patterns.map(p=>{const seed=SEED_PATTERNS.find(z=>z.id===p.id);
     if(seed&&!p.u&&(!p.items[0]||!p.items[0].start))return JSON.parse(JSON.stringify(seed));
@@ -553,7 +559,7 @@ function stampDay(k){if(days[k])days[k].u=now()}
 const LS='routine.v1';
 let storageOk=true;
 function lsLoad(){try{return JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){storageOk=false;return {}}}
-function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({tasks,days,library,gone,patterns,seeded,lastBackup}));storageOk=true}catch(e){storageOk=false;toast('无法保存：浏览器禁止了本地存储（无痕模式？）')}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({tasks,days,library,gone,patterns,seeded,lastBackup,v2:true}));storageOk=true}catch(e){storageOk=false;toast('无法保存：浏览器禁止了本地存储（无痕模式？）')}}
 function save(){saveLocal();schedulePush()}
 
 /* merge two copies: every task / habit / day keeps the newest edit (u = edit time); deletions are remembered in `gone` */
@@ -571,12 +577,14 @@ function canon(x){const by=(p,q)=>p.id<q.id?-1:1;const days={};for(const k of Ob
 if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(()=>{})}
 
 /* ---------- logic ---------- */
-// a task shows on a date only from the day it was added (tasks without `since` show on every date);
-// `only` = a one-off that shows on that single date; days[k].skip = habits resting on that date
-const planOn=k=>tasks.filter(t=>(!t.since||t.since<=k)&&(!t.only||t.only===k));
-const skipped=(k,id)=>!!(days[k]&&days[k].skip&&days[k].skip.includes(id));
-const tasksOn=k=>planOn(k).filter(t=>!skipped(k,t.id));
-function dayRec(k){return days[k]||{done:[],total:0}}
+// Each day starts empty: days[k].plan = ids of Routine habits chosen for that date.
+// A task with `only` is a one-off that belongs to that single date.
+// (Older data had habits repeat every day from `since`, minus days[k].skip; migratePlans() turns that into plans.)
+const habits=()=>tasks.filter(t=>!t.only);
+const planIds=k=>(days[k]&&days[k].plan)||[];
+const isPlanned=(k,id)=>planIds(k).includes(id);
+const tasksOn=k=>tasks.filter(t=>t.only?t.only===k:isPlanned(k,t.id));
+function dayRec(k){return days[k]||{done:[],total:0,plan:[]}}
 function doneOn(k){const vis=tasksOn(k);return dayRec(k).done.filter(x=>vis.some(t=>t.id===x))}
 function toggle(id,k=cur){
   if(k>todayKey())return; // can't complete the future
@@ -585,15 +593,22 @@ function toggle(id,k=cur){
   const i=r.done.indexOf(id); i>=0?r.done.splice(i,1):r.done.push(id);
   days[k]=r; prune(); save(); render();
 }
-// let a habit rest on one date (or bring it back)
-function toggleSkip(k,id){
-  const r={...dayRec(k),u:now()};const sk=new Set(r.skip||[]);
-  if(sk.has(id))sk.delete(id);else{sk.add(id);r.done=(r.done||[]).filter(x=>x!==id)}
-  r.skip=[...sk];if(!r.skip.length)delete r.skip;days[k]=r;r.total=tasksOn(k).length;
-  save();render();
+// put Routine habits on a date (on=true) or take them off it
+function setPlan(k,ids,on){
+  const r={done:[],...dayRec(k),u:now()};const p=new Set(r.plan||[]);
+  for(const id of ids){if(on)p.add(id);else{p.delete(id);r.done=(r.done||[]).filter(x=>x!==id)}}
+  r.plan=[...p];days[k]=r;r.total=tasksOn(k).length;
 }
+function togglePlan(k,id){setPlan(k,[id],!isPlanned(k,id));save();render()}
 // keep the saved day totals in step after tasks change (past days before `from` keep their history)
 function refreshTotals(from){for(const k in days)if(k>=from){days[k].total=tasksOn(k).length;stampDay(k)}}
+// old shape → plans: past days and today get the habits that used to repeat on them; future days start empty
+function migratePlans(firstRun){
+  const t=todayKey();
+  const legacy=k=>habits().filter(x=>(!x.since||x.since<=k)&&!(days[k].skip||[]).includes(x.id)).map(x=>x.id);
+  for(const k in days){const r=days[k];if(r.plan)continue;r.plan=k<=t?legacy(k):[];delete r.skip;if(k>t)r.total=tasksOn(k).length}
+  if(firstRun&&!days[t]&&habits().length){days[t]={done:[],total:0};days[t].plan=legacy(t);delete days[t].skip;days[t].total=tasksOn(t).length;days[t].u=now()}
+}
 const sortKey=x=>{if(x.at!=null)return x.at;const m=/(\d{1,2}):(\d{2})/.exec(x.when||'');return m?+m[1]*60+ +m[2]:9999};
 const MAXK=()=>shift(todayKey(),366); // furthest date you can plan
 const dayName=k=>{const d=parse(k);return (d.getMonth()+1)+' 月 '+d.getDate()+' 日'};
@@ -621,7 +636,7 @@ function render(){
   $('datePick').value=cur; $('datePick').max=MAXK();
   $('nextDay').disabled=cur>=MAXK(); $('goToday').hidden=isToday;
   $('pastNote').hidden=isToday; $('pastNote').classList.toggle('plan',fut);
-  $('pastNote').textContent=fut?'正在安排未来的一天。点「添加」可以加只在这天做的事项；点「编辑」可以让某个习惯这天休息。':'正在查看过去的日期。可以补打卡，也可以取消打卡。';
+  $('pastNote').textContent=fut?'正在安排未来的一天。在下面点选这天要做的习惯，或点「添加」加只在这天做的事项。':'正在查看过去的日期。可以补打卡，也可以取消打卡。';
   const vis=tasksOn(cur), done=doneOn(cur);
   const p=isToday?(vis.length?done.length/vis.length:0):ratio(cur);
   $('ring').style.strokeDashoffset=String(226.2*(1-p));
@@ -639,45 +654,65 @@ function render(){
     w.appendChild(el)}
   $('streak').textContent=streak(); $('rate7').textContent=Math.round(sum/7*100)+'%';
   $('rateLabel').firstChild.textContent=isToday?'近 7 天完成率 ':'这 7 天完成率 ';$('rateLabel').hidden=fut;
-  // lists
+  // lists: what's planned for this date
   const L=$('lists');L.textContent='';
+  const meta=x=>{const mt=document.createElement('span');mt.className='meta cat-'+catOf(x);const dot=document.createElement('i');dot.className='catdot';mt.append(dot,CNAME[catOf(x)]+(x.when?' · '+x.when:''));
+    if(x.only){const o=document.createElement('em');o.className='once';o.textContent='仅这天';mt.append(o)}return mt};
+  const delHabit=x=>{tasks=tasks.filter(y=>y.id!==x.id);gone[x.id]=now();
+    if(x.only){refreshTotals(x.only);save();render();toast('已删除');return}
+    refreshTotals(t);const moved=toLib(x);save();render();toast(moved?'已从 Routine 删除，保存在习惯库':'已从 Routine 删除（习惯库里还有）')};
   if(!tasks.length){
-    L.innerHTML='<div class="empty"><h3>还没有每日事项</h3><p>点下方「添加」自己建，从习惯库里挑，或者打开按小时排好的模板，一键加入整天的安排。换了设备？点页面底部「备份与恢复」或「手机电脑同步」。</p><div class="row"><button class="btn" id="tpl" type="button">从模板开始</button><button class="btn ghost" id="tplLib" type="button">去习惯库挑选</button></div></div>';
+    L.innerHTML='<div class="empty"><h3>还没有习惯</h3><p>点下方「添加」自己建，从习惯库里挑，或者打开按小时排好的模板，一键加入整天的安排。换了设备？点页面底部「备份与恢复」或「手机电脑同步」。</p><div class="row"><button class="btn" id="tpl" type="button">从模板开始</button><button class="btn ghost" id="tplLib" type="button">去习惯库挑选</button></div></div>';
     $('tpl').onclick=()=>go('templates');
     $('tplLib').onclick=()=>go('library');
   }else if(!vis.length){
-    L.innerHTML=fut?'<div class="empty"><h3>这一天没有安排</h3><p>点「添加」可以给这一天加事项。</p></div>':'<div class="empty"><h3>这一天还没有事项</h3><p>现在的事项都是这天之后才添加的。在这一天点「添加」，可以补记这一天的事项。</p></div>';
+    const e=document.createElement('div');e.className='empty';
+    e.innerHTML='<h3></h3><p>每天默认是空的。在下面点选这天要做的习惯，或点「添加」新建一项。</p>';
+    e.firstChild.textContent=(isToday?'今天':'这一天')+'还没有安排';L.append(e);
   }
-  if(tasks.length&&vis.length)for(const P of PERIODS){
+  if(vis.length)for(const P of PERIODS){
     const list=vis.filter(x=>x.period===P.k).sort((a,b)=>sortKey(a)-sortKey(b));
-    if(!list.length&&!editing)continue;
+    if(!list.length)continue;
     const s=document.createElement('section');
     s.innerHTML='<h2><span class="sw"></span></h2><ul></ul>';
     s.querySelector('.sw').style.background=P.c; s.querySelector('h2').append(P.name+' · '+list.filter(x=>done.includes(x.id)).length+'/'+list.length);
     const ul=s.querySelector('ul');
-    if(!list.length)ul.innerHTML='<div class="empty-sec">这个时段还没有事项</div>';
     for(const x of list){const li=document.createElement('li');const isD=done.includes(x.id);li.className=(isD?'is-done':'')+(fut?' is-fut':'');
       const cb=document.createElement('input');cb.type='checkbox';cb.className='chk';cb.id='c-'+x.id;cb.checked=isD;cb.disabled=fut;cb.setAttribute('aria-label',x.title);cb.onchange=()=>toggle(x.id);
       const tx=document.createElement('label');tx.className='t';tx.htmlFor=cb.id;
-      const ti=document.createElement('span');ti.className='title';ti.textContent=x.title;tx.append(ti);
-      const mt=document.createElement('span');mt.className='meta cat-'+catOf(x);const dot=document.createElement('i');dot.className='catdot';mt.append(dot,CNAME[catOf(x)]+(x.when?' · '+x.when:''));
-      if(x.only){const o=document.createElement('em');o.className='once';o.textContent='仅这天';mt.append(o)}
-      tx.append(mt);
+      const ti=document.createElement('span');ti.className='title';ti.textContent=x.title;tx.append(ti,meta(x));
       li.append(cb,tx);
       if(editing){tx.htmlFor='';tx.onclick=()=>openEdit('task',x.id);
-        const ed=document.createElement('button');ed.className='edit';ed.type='button';ed.textContent='修改';ed.onclick=()=>openEdit('task',x.id);li.append(ed)}
-      if(editing&&!x.only){const b=document.createElement('button');b.className='edit';b.type='button';b.textContent='休息';b.title='只让这一天休息';b.onclick=()=>{toggleSkip(cur,x.id);toast('「'+x.title+'」'+dayName(cur)+'休息')};li.append(b)}
-      if(editing){const b=document.createElement('button');b.className='del';b.type='button';b.textContent='删除';
-        b.onclick=()=>{tasks=tasks.filter(y=>y.id!==x.id);gone[x.id]=now();
-          if(x.only){refreshTotals(x.only);save();render();toast('已删除');return}
-          refreshTotals(t);const moved=toLib(x);save();render();toast(moved?'已从 Routine 移除，保存在习惯库':'已从 Routine 移除（习惯库里还有）')};li.append(b)}
+        const ed=document.createElement('button');ed.className='edit';ed.type='button';ed.textContent='修改';ed.onclick=()=>openEdit('task',x.id);li.append(ed);
+        const b=document.createElement('button');b.className='del';b.type='button';
+        if(x.only){b.textContent='删除';b.onclick=()=>delHabit(x)}
+        else{b.textContent='移出';b.title='只从这一天移出，习惯还在 Routine 里';b.onclick=()=>{togglePlan(cur,x.id);toast('「'+x.title+'」已从'+dayName(cur)+'移出')}}
+        li.append(b)}
       ul.append(li)}
     L.append(s)}
-  // habits resting on this date
-  const rest=planOn(cur).filter(x=>skipped(cur,x.id));
-  if(rest.length){const s=document.createElement('section');s.className='restsec';s.innerHTML='<h2>这天休息 · '+rest.length+'</h2><div class="chips-rest"></div>';
-    for(const x of rest){const b=document.createElement('button');b.type='button';b.className='chip cat-'+catOf(x);const d=document.createElement('i');d.className='catdot';b.append(d,x.title+' · 恢复');
-      b.onclick=()=>{toggleSkip(cur,x.id);toast('已恢复「'+x.title+'」')};s.lastChild.append(b)}
+  // Routine habits not planned for this date: tap to add
+  const rest=habits().filter(x=>!isPlanned(cur,x.id)).sort((a,b)=>PERIODS.findIndex(p=>p.k===a.period)-PERIODS.findIndex(p=>p.k===b.period)||sortKey(a)-sortKey(b));
+  if(rest.length){
+    const s=document.createElement('section');s.className='restsec';
+    s.innerHTML='<h2></h2><div class="pickrow"></div><div class="chips-rest"></div>';
+    s.firstChild.textContent=editing?'Routine 里的其他习惯 · '+rest.length:'加到'+(isToday?'今天':'这天')+' · 点一下';
+    const pr=s.children[1];
+    const all=document.createElement('button');all.type='button';all.className='mini';all.textContent='全部加入';
+    all.onclick=()=>{setPlan(cur,rest.map(x=>x.id),true);save();render();toast('已把 '+rest.length+' 个习惯加到'+dayName(cur))};pr.append(all);
+    const prev=shift(cur,-1), prevIds=planIds(prev).filter(id=>rest.some(x=>x.id===id));
+    if(prevIds.length){const cp=document.createElement('button');cp.type='button';cp.className='mini ghost';cp.textContent='和前一天一样（'+prevIds.length+'）';
+      cp.onclick=()=>{setPlan(cur,prevIds,true);save();render();toast('已照前一天加了 '+prevIds.length+' 个习惯')};pr.append(cp)}
+    const box=s.lastChild;
+    if(editing){box.className='';const ul=document.createElement('ul');box.append(ul);
+      for(const x of rest){const li=document.createElement('li');li.className='lib-item';
+        const tx=document.createElement('div');tx.className='t';const ti=document.createElement('span');ti.className='title';ti.textContent=x.title;tx.append(ti,meta(x));tx.onclick=()=>openEdit('task',x.id);
+        const a=document.createElement('button');a.className='edit';a.type='button';a.textContent='加入';a.onclick=()=>{togglePlan(cur,x.id);toast('已加到'+dayName(cur))};
+        const ed=document.createElement('button');ed.className='edit';ed.type='button';ed.textContent='修改';ed.onclick=()=>openEdit('task',x.id);
+        const d=document.createElement('button');d.className='del';d.type='button';d.textContent='删除';
+        d.onclick=()=>{if(d.dataset.arm!=='1'){d.dataset.arm='1';d.textContent='确认删除';setTimeout(()=>{if(d.isConnected){d.dataset.arm='';d.textContent='删除'}},3000);return}delHabit(x)};
+        li.append(tx,a,ed,d);ul.append(li)}}
+    else for(const x of rest){const b=document.createElement('button');b.type='button';b.className='chip cat-'+catOf(x);const d=document.createElement('i');d.className='catdot';b.append(d,'＋ '+x.title);
+      b.onclick=()=>{togglePlan(cur,x.id);toast('已加到'+dayName(cur))};box.append(b)}
     L.append(s)}
   $('editBtn').textContent=editing?'完成':'编辑';
   const has=tasks.length||library.length, ds=lastBackup?daysBetween(lastBackup,t):Infinity;
@@ -722,7 +757,7 @@ function renderLib(){
     const ed=document.createElement('button');ed.type='button';ed.className='edit';ed.textContent='修改';ed.onclick=()=>openEdit('lib',h.id);acts.append(ed);
     if(inRoutine(h.title)){const g=document.createElement('span');g.className='tag';g.textContent='坚持中';acts.append(g)}
     else{const a=document.createElement('button');a.type='button';a.className='mini';a.textContent='加入';
-      a.onclick=()=>{const t=todayKey();tasks.push({id:uid(),title:h.title,period:h.period||'day',when:h.when||'',cat:catOf(h),since:t,u:now()});refreshTotals(t);save();render();toast('已加入'+(PNAME[h.period]||'')+'的 Routine')};acts.append(a)}
+      a.onclick=()=>{const t=todayKey(),x={id:uid(),title:h.title,period:h.period||'day',when:h.when||'',cat:catOf(h),since:t,u:now()};tasks.push(x);setPlan(t,[x.id],true);save();render();toast('已加入 Routine，并排进今天')};acts.append(a)}
     const d=document.createElement('button');d.type='button';d.className='del';d.textContent='删除';
     d.onclick=()=>{if(d.dataset.arm!=='1'){d.dataset.arm='1';d.textContent='确认删除';setTimeout(()=>{if(d.isConnected){d.dataset.arm='';d.textContent='删除'}},3000);return}
       library=library.filter(x=>x.id!==h.id);gone[h.id]=now();save();render();toast('已从习惯库删除')};
@@ -812,8 +847,8 @@ function renderTpl(){
     el.addEventListener('contextmenu',e=>e.preventDefault());
     el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openBlk(x)}});
     layer.append(el)}
-  const left=P.items.filter(x=>!inRoutine(x.title)).length;
-  $('pApply').textContent=left?'把 '+left+' 项加入 Routine':'都已在 Routine 里';$('pApply').disabled=!left;
+  const left=tplMissing(P).length,dn=cur===todayKey()?'今天':dayName(cur);
+  $('pApply').textContent=left?'把 '+left+' 项排进'+dn:dn+'都已排好';$('pApply').disabled=!left;
 }
 /* drag to move (press and hold on touch), drag the bottom bar to resize */
 function startDrag(e,x,el,mode){
@@ -880,10 +915,13 @@ $('blkForm').addEventListener('submit',e=>{e.preventDefault();const P=pat();if(!
 $('bDel').onclick=e=>{const b=e.currentTarget;if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='确认删除';setTimeout(()=>{b.dataset.arm='';b.textContent='从模板删除'},3000);return}
   b.dataset.arm='';b.textContent='从模板删除';const P=pat();P.items=P.items.filter(y=>y.id!==blkEdit);touchPat(P);closeSheet();renderTpl();toast('已从模板删除')};
 $('pName').addEventListener('change',()=>{const P=pat();if(!P)return;const v=$('pName').value.trim()||'未命名';if(v!==P.name){P.name=v;touchPat(P);renderTpl()}});
-$('pApply').onclick=()=>{const P=pat();if(!P)return;const t=todayKey();let n=0;
-  for(const x of [...P.items].sort((a,b)=>toMin(a.start)-toMin(b.start)))if(!inRoutine(x.title)){tasks.push({id:uid(),title:x.title,cat:catOf(x),when:approx(x),at:toMin(x.start),period:periodOf(x.start),since:t,u:now()});n++}
-  refreshTotals(t);
-  save();render();toast(n?'已把 '+n+' 项加入 Routine':'都已经在 Routine 里了')};
+// put the whole template on the date being viewed (habits not in Routine yet are created)
+const tplMissing=P=>P.items.filter(x=>{const h=habits().find(y=>norm(y.title)===norm(x.title));return !h||!isPlanned(cur,h.id)});
+$('pApply').onclick=()=>{const P=pat();if(!P)return;const ids=[];
+  for(const x of [...P.items].sort((a,b)=>toMin(a.start)-toMin(b.start))){let h=habits().find(y=>norm(y.title)===norm(x.title));
+    if(!h){h={id:uid(),title:x.title,cat:catOf(x),when:approx(x),at:toMin(x.start),period:periodOf(x.start),since:cur,u:now()};tasks.push(h)}
+    if(!isPlanned(cur,h.id))ids.push(h.id)}
+  setPlan(cur,ids,true);save();render();toast(ids.length?'已把 '+ids.length+' 项排进'+dayName(cur):'都已经排好了')};
 $('pDup').onclick=()=>{const P=pat();if(!P)return;const c={id:'p-'+uid(),name:P.name+' 副本',u:now(),items:P.items.map(x=>({...x,id:uid()}))};patterns.push(c);curPat=c.id;save();renderTpl();toast('已复制，可以改名和修改')};
 $('pDel').onclick=e=>{const b=e.currentTarget,P=pat();if(!P)return;
   if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='确认删除「'+P.name+'」';setTimeout(()=>{b.dataset.arm='';b.textContent='删除这个模板'},3000);return}
@@ -913,7 +951,7 @@ let viewYear=new Date().getFullYear(), yTask='';
 function level(r){return r>=1?4:r>=.67?3:r>=.34?2:r>0?1:0}
 function dayLevel(k){
   if(!yTask)return level(ratio(k));
-  const t=tasks.find(x=>x.id===yTask);if(!t||(t.since&&k<t.since)||skipped(k,t.id))return -1;
+  const t=tasks.find(x=>x.id===yTask);if(!t||!isPlanned(k,t.id))return -1;
   return dayRec(k).done.includes(yTask)?4:0;
 }
 function renderYear(){
@@ -975,8 +1013,8 @@ function renderWeek(){
   $('wLabel').textContent=(a.getMonth()+1)+'月'+a.getDate()+'日 – '+(a.getMonth()===b.getMonth()?'':(b.getMonth()+1)+'月')+b.getDate()+'日';
   const thisWeek=monday(t)===viewWeek;$('wToday').hidden=thisWeek;
   $('wNext').disabled=W[6]>=MAXK();
-  // rows: every habit active in this week + one-offs that fall in it
-  const rows=tasks.filter(x=>x.only?W.includes(x.only):(!x.since||x.since<=W[6]));
+  // rows: every Routine habit + one-offs that fall in this week
+  const rows=tasks.filter(x=>x.only?W.includes(x.only):true);
   // stats
   let sumR=0,nR=0,full=0,planned=0;
   for(const k of W){if(k<=t){const n=tasksOn(k).length;if(n){sumR+=ratio(k);nR++;if(ratio(k)>=1)full++}}else planned+=tasksOn(k).length}
@@ -991,7 +1029,7 @@ function renderWeek(){
     h.innerHTML='<span></span><b></b>';h.firstChild.textContent=WD[d.getDay()].slice(1);h.lastChild.textContent=d.getDate();
     h.setAttribute('aria-label','打开 '+dayName(k));h.onclick=()=>{cur=k;back()};hd.append(h)}
   G.append(hd);
-  if(!rows.length){const e=cell('wempty','这一周还没有事项。点下面的 ＋ 给某一天加一项，或回到首页添加每日习惯。');G.append(e)}
+  if(!rows.length){const e=cell('wempty','还没有习惯。点下面的 ＋ 给某一天加一项，或回到首页添加习惯。');G.append(e)}
   for(const P of PERIODS){
     const list=rows.filter(x=>x.period===P.k).sort((x,y)=>(!!x.only-!!y.only)||sortKey(x)-sortKey(y));if(!list.length)continue;
     const ph=cell('wper');const sw=cell('sw');sw.style.background=P.c;ph.append(sw,P.name);G.append(ph);
@@ -1001,14 +1039,15 @@ function renderWeek(){
       if(x.only){const o=document.createElement('em');o.className='once';o.textContent='仅一天';nm.append(o)}
       nm.title=x.title;r.append(nm);
       for(const k of W){
-        const on=(!x.since||x.since<=k)&&(!x.only||x.only===k);
         const c=document.createElement('button');c.type='button';
         const lab=dayName(k)+' '+x.title;
-        if(!on){c.className='c na';c.disabled=true;c.setAttribute('aria-label',lab+'：不在计划内')}
-        else if(skipped(k,x.id)){c.className='c rest';c.textContent='休';c.setAttribute('aria-label',lab+'：休息，点一下恢复');c.onclick=()=>{toggleSkip(k,x.id);toast('已恢复 '+dayName(k)+'「'+x.title+'」')}}
-        else if(k>t){c.className='c plan';c.setAttribute('aria-label',lab+'：计划中，点一下让它这天休息');
-          c.onclick=()=>{if(x.only){toast('单次事项可以在那天的「编辑」里删除');return}toggleSkip(k,x.id);toast(dayName(k)+'「'+x.title+'」休息')}}
-        else{const dn=dayRec(k).done.includes(x.id);c.className='c '+(dn?'done':'todo')+(k===t?' now':'');c.setAttribute('aria-label',lab+(dn?'：已完成':'：未完成')+'，点一下切换');c.setAttribute('aria-pressed',dn?'true':'false');c.onclick=()=>toggle(x.id,k)}
+        if(x.only&&x.only!==k){c.className='c na';c.disabled=true;c.setAttribute('aria-label',lab+'：不是这天的事项')}
+        else if(!x.only&&!isPlanned(k,x.id)){c.className='c add';c.setAttribute('aria-label',lab+'：没安排，点一下加到这天');
+          c.onclick=()=>{setPlan(k,[x.id],true);save();render()}}
+        else if(k>t){c.className='c plan';c.setAttribute('aria-label',lab+'：已安排，点一下移出');
+          c.onclick=()=>{if(x.only){toast('单次事项可以在那天的「编辑」里删除');return}setPlan(k,[x.id],false);save();render()}}
+        else{const dn=dayRec(k).done.includes(x.id);c.className='c '+(dn?'done':'todo')+(k===t?' now':'');c.setAttribute('aria-label',lab+(dn?'：已完成，点一下移出这天':'：未完成，点一下打卡'));c.setAttribute('aria-pressed',dn?'true':'false');
+          c.onclick=()=>{if(!dn){toggle(x.id,k);return}if(x.only){toggle(x.id,k);return}setPlan(k,[x.id],false);save();render()}}
         if(k===t)c.classList.add('tcol');
         r.append(c)}
       G.append(r)}
@@ -1053,12 +1092,15 @@ $('editBtn').onclick=()=>{editing=!editing;render()};
 $('form').addEventListener('submit',e=>{e.preventDefault();const title=$('fTitle').value.trim();if(!title)return;
   if(editT){saveEdit(title);return}
   const once=$('fOnce').checked;
-  if(once?planOn(cur).some(t=>norm(t.title)===norm(title)):inRoutine(title)){toast(once?'这一天已经有这一项':'Routine 里已经有这一项');return}
+  if(tasksOn(cur).some(t=>norm(t.title)===norm(title))){toast('这一天已经有这一项');return}
+  const same=!once&&habits().find(t=>norm(t.title)===norm(title));
+  if(same){setPlan(cur,[same.id],true);save();closeSheet();render();toast('Routine 里已有这个习惯，已加到'+dayName(cur));return}
   const x={id:uid(),title,period:$('fPeriod').value,when:$('fWhen').value.trim(),cat:$('fCat').value,since:cur,u:now()};if(once)x.only=cur;
   if(refAt&&norm(refAt.title)===norm(title))x.at=refAt.at;refAt=null;tasks.push(x);
   if($('fSaveLib').checked&&!once)toLib(x);
+  if(!once)setPlan(cur,[x.id],true);
   refreshTotals(cur);
-  save();closeSheet();render();toast('已添加')});
+  save();closeSheet();render();toast('已添加到'+dayName(cur))});
 
 // save an edited task or library habit; the matching item on the other side (same title) gets the same changes
 function saveEdit(title){
@@ -1099,6 +1141,7 @@ function restore(text){
   if(Array.isArray(d.patterns))patterns=d.patterns.map(x=>({...x,u:n}));
   days={};for(const[k,v]of Object.entries(d.days&&typeof d.days==='object'?d.days:{}))days[k]={...v,u:n};
   for(const x of [...tasks,...library,...patterns])delete gone[x.id];
+  migratePlans(false);
   lastBackup=todayKey();save();closeSheet();render();
   toast('已恢复：'+tasks.length+' 个事项，'+library.length+' 个收藏习惯');
 }
@@ -1189,7 +1232,7 @@ setInterval(()=>{if(!document.hidden)syncNow()},120000);
 /* boot */
 const local=lsLoad();tasks=local.tasks||[];days=local.days||{};library=local.library||[];gone=local.gone||{};patterns=local.patterns||[];seeded=!!local.seeded;lastBackup=local.lastBackup||'';
 if(!seeded){for(const p of SEED_PATTERNS)if(!patterns.some(x=>x.id===p.id)&&!gone[p.id])patterns.push(JSON.parse(JSON.stringify(p)));seeded=true}
-normalize();saveLocal();
+migratePlans(!local.v2);normalize();saveLocal();
 route();
 syncNow();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}

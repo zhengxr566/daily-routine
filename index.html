@@ -376,7 +376,7 @@ li+li::before{left:48px}
 .vtabs button:hover{background:var(--surface-2)}
 .vtabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--fg)}
 .boardwrap{overflow-x:auto;margin-inline:-18px;padding-inline:18px;scroll-snap-type:x proximity;scrollbar-width:thin}
-.board{display:grid;grid-template-columns:repeat(7,minmax(150px,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);min-width:max-content}
+.board{position:relative;display:grid;grid-template-columns:repeat(7,minmax(150px,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);min-width:max-content}
 .bdow{font-size:12px;color:var(--muted);text-align:center;padding:6px 0;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
 .bcol{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:150px;padding:6px 6px 10px;display:flex;flex-direction:column;gap:6px;scroll-snap-align:start;position:relative}
 .bcol.wkend{background:#FBFBFA}
@@ -388,6 +388,14 @@ li+li::before{left:48px}
 .bweek.focus{background:var(--surface-2)}
 .bmore{grid-column:1/-1;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:none;color:var(--muted);font:500 13px var(--f-body);padding:10px;cursor:pointer}
 .bmore:hover{background:var(--surface-2);color:var(--fg)}
+/* board mode: the page stays put, only the calendar box scrolls */
+#weekPage.boardmode{height:100vh;height:calc(100dvh - env(safe-area-inset-top,0px));overflow:hidden;padding-bottom:12px;gap:14px}
+#weekPage.boardmode #wBoardBox{flex:1;min-height:0;display:flex;flex-direction:column}
+#weekPage.boardmode #wBoardBox .note{display:none}
+#weekPage.boardmode .boardwrap{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;border-bottom:1px solid var(--line)}
+#weekPage.boardmode .bdow{position:sticky;top:0;z-index:4;background:#fff}
+#weekPage.boardmode .ystats b{font-size:20px}
+#weekPage.boardmode .ystats div{padding:10px 14px}
 .bcol.is-today{background:var(--surface-2)}
 .bnum{align-self:flex-end;border:0;background:none;font:500 14px var(--f-num);color:var(--fg);min-width:26px;height:26px;border-radius:13px;padding:0 6px;cursor:pointer;font-variant-numeric:tabular-nums}
 .bnum:hover{background:rgba(55,53,47,.08)}
@@ -1170,6 +1178,7 @@ function renderWeek(){
   // which view: calendar board (default) or habit × day grid
   for(const btn of $('wTabs').children)btn.setAttribute('aria-selected',btn.dataset.v===wView?'true':'false');
   $('wBoardBox').hidden=wView!=='board';$('wGridBox').hidden=wView!=='grid';
+  $('weekPage').classList.toggle('boardmode',wView==='board'); // board fills the screen and scrolls inside itself
   if(wView==='board')renderBoard(t);
   $('wNext').disabled=W[6]>=MAXK();
   // rows: every Routine habit + one-offs that fall in this week
@@ -1275,12 +1284,12 @@ function renderBoard(t){
     B.append(col)});
   }
   if(to<monday(MAXK()))more('↓ 显示更晚的 4 周',()=>{wMore[1]+=4;renderWeek()});
-  // bring the chosen week to the top (and today into view sideways on a phone), once per choice
-  if(wScrolled!==viewWeek){wScrolled=viewWeek;requestAnimationFrame(()=>{
-    const row=B.querySelector('.bweek[data-w="'+viewWeek+'"]');if(!row)return;
-    const top=row.getBoundingClientRect().top+scrollY-(document.querySelector('#weekPage .topbar').offsetHeight+48);
-    window.scrollTo({top:Math.max(0,top),behavior:'smooth'});
-    const c=B.querySelector('.bcol.is-today');$('wBoardWrap').scrollLeft=c&&c.dataset.k>=viewWeek&&c.dataset.k<=shift(viewWeek,6)?Math.max(0,c.offsetLeft-12):0})}
+  // scroll the calendar box (not the page) so the chosen week sits at the top, and today is in view sideways on a phone
+  if(wScrolled!==viewWeek){const first=!wScrolled;wScrolled=viewWeek;requestAnimationFrame(()=>{
+    const row=B.querySelector('.bweek[data-w="'+viewWeek+'"]'),wrap=$('wBoardWrap');if(!row)return;
+    const head=B.querySelector('.bdow').offsetHeight;
+    wrap.scrollTo({top:Math.max(0,row.offsetTop-head),behavior:first?'auto':'smooth'});
+    const c=B.querySelector('.bcol.is-today');wrap.scrollLeft=c&&c.dataset.k>=viewWeek&&c.dataset.k<=shift(viewWeek,6)?Math.max(0,c.offsetLeft-12):0})}
 }
 function boardPicker(k,anchor){
   const box=document.createElement('div');box.className='bpick';box.onclick=e=>e.stopPropagation();

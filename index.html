@@ -388,6 +388,25 @@ li+li::before{left:48px}
 .bweek.focus{background:var(--surface-2)}
 .bmore{grid-column:1/-1;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:none;color:var(--muted);font:500 13px var(--f-body);padding:10px;cursor:pointer}
 .bmore:hover{background:var(--surface-2);color:var(--fg)}
+/* templates page in the same flat look */
+.ptabs{overflow-x:auto;scrollbar-width:none}
+.ptabs::-webkit-scrollbar{display:none}
+.ptabs button{flex:none;white-space:nowrap}
+.ptabs .add{color:var(--accent)}
+#tplPage .card{box-shadow:none;border:1px solid var(--line);border-radius:var(--r-md);padding:16px 18px}
+#tplPage .pname input{font:700 17px var(--f-body);border-bottom:1px solid transparent;padding:2px 0}
+#tplPage .pname input:hover{border-bottom-color:var(--line-2)}
+#tplPage .pname input:focus{border-bottom-color:var(--accent)}
+#tplPage .addrow .tag{background:none!important;border:0;padding:2px 0;margin-right:10px;color:var(--muted)!important;font-weight:500}
+#tplPage .calwrap{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+#tplPage .hl span{font:500 11px var(--f-num)}
+#tplPage .hl.half{opacity:.45}
+#tplPage .blk{border-radius:4px;border-top:0;box-shadow:none;border-left-width:3px}
+#tplPage .blk:hover{box-shadow:0 0 0 1px var(--cc) inset}
+#tplPage .blk.lift{box-shadow:0 8px 20px -8px rgba(0,0,0,.3)}
+#tplPage .blk .bt{font-weight:500}
+#tplPage .pacts .btn{flex:none;min-width:0}
+#tplPage .note .del{font-size:13px}
 /* board mode: the page stays put, only the calendar box scrolls */
 #weekPage.boardmode{height:100vh;height:calc(100dvh - env(safe-area-inset-top,0px));overflow:hidden;padding-bottom:12px;gap:14px}
 #weekPage.boardmode #wBoardBox{flex:1;min-height:0;display:flex;flex-direction:column}
@@ -412,6 +431,9 @@ li+li::before{left:48px}
 .brow input:disabled{border-style:dashed;cursor:default}
 .brow span{flex:1;min-width:0;overflow-wrap:anywhere}
 .brow.is-done span{color:var(--fg)}
+.rowx{border:0;background:none;color:var(--muted);line-height:1;padding:0;border-radius:4px;cursor:pointer;flex:none;font-size:18px;width:28px;height:28px;margin-right:-6px;opacity:0}
+li:hover .rowx,.rowx:focus-visible{opacity:1}
+@media (hover:none){.rowx{opacity:.45}}
 .brow .bx{border:0;background:none;color:var(--muted);font-size:14px;line-height:1;padding:0 2px;cursor:pointer;opacity:0;border-radius:3px}
 .brow:hover .bx,.brow .bx:focus-visible{opacity:1}
 @media (hover:none){.brow .bx{opacity:.45}}
@@ -560,7 +582,7 @@ li+li::before{left:48px}
 <main class="wrap" id="tplPage" hidden>
   <div class="topbar"><button class="back" id="tplBack" type="button">‹ 返回</button><h1>Routine 模板</h1></div>
   <p class="hint">像日历一样按小时排好的一天，可以有好几套。点空白处添加；<b>按住</b>事项拖动可以换位置，拖底部的小横条可以拉长或缩短；轻点事项可以修改。</p>
-  <div class="pchips" id="pChips" role="tablist" aria-label="选择模板"></div>
+  <div class="vtabs ptabs" id="pChips" role="tablist" aria-label="选择模板"></div>
   <div class="card" id="pCard">
     <label class="pname"><input id="pName" maxlength="20" aria-label="模板名称"><span id="pCount"></span></label>
     <div class="addrow"><div class="catbar" id="pLegend"></div><button class="mini" id="pAdd" type="button">＋ 添加</button></div>
@@ -816,6 +838,7 @@ function render(){
   const L=$('lists');L.textContent='';
   const meta=x=>{const mt=document.createElement('span');mt.className='meta cat-'+catOf(x);const dot=document.createElement('i');dot.className='catdot';mt.append(dot,CNAME[catOf(x)]+(x.when?' · '+x.when:''));
     if(x.only){const o=document.createElement('em');o.className='once';o.textContent='仅这天';mt.append(o)}return mt};
+  const arm=(b,label,fn)=>{if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='确认'+label;setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent=label}},3000);return}fn()};
   const delHabit=x=>{tasks=tasks.filter(y=>y.id!==x.id);gone[x.id]=now();
     if(x.only){refreshTotals(x.only);save();render();toast('已删除');return}
     refreshTotals(t);const moved=toLib(x);save();render();toast(moved?'已从 Routine 删除，保存在习惯库':'已从 Routine 删除（习惯库里还有）')};
@@ -840,12 +863,16 @@ function render(){
       const tx=document.createElement('label');tx.className='t';tx.htmlFor=cb.id;
       const ti=document.createElement('span');ti.className='title';ti.textContent=x.title;tx.append(ti,meta(x));
       li.append(cb,tx);
+      if(!editing){const rm=document.createElement('button');rm.type='button';rm.className='bx rowx';rm.textContent='×';
+        rm.title=x.only?'删除这个单次事项':'从'+dayName(cur)+'删除（习惯还在 Routine 里）';rm.setAttribute('aria-label',(x.only?'删除 ':'从这天删除 ')+x.title);
+        rm.onclick=()=>{if(x.only){delHabit(x);return}togglePlan(cur,x.id);toast('「'+x.title+'」已从'+dayName(cur)+'删除')};li.append(rm)}
       if(editing){tx.htmlFor='';tx.onclick=()=>openEdit('task',x.id);
         const ed=document.createElement('button');ed.className='edit';ed.type='button';ed.textContent='修改';ed.onclick=()=>openEdit('task',x.id);li.append(ed);
         const b=document.createElement('button');b.className='del';b.type='button';
-        if(x.only){b.textContent='删除';b.onclick=()=>delHabit(x)}
-        else{b.textContent='移出';b.title='只从这一天移出，习惯还在 Routine 里';b.onclick=()=>{togglePlan(cur,x.id);toast('「'+x.title+'」已从'+dayName(cur)+'移出')}}
-        li.append(b)}
+        if(x.only){b.textContent='删除';b.onclick=()=>delHabit(x);li.append(b)}
+        else{b.className='edit';b.textContent='移出';b.title='只从这一天移出，习惯还在 Routine 里';b.onclick=()=>{togglePlan(cur,x.id);toast('「'+x.title+'」已从'+dayName(cur)+'移出')};
+          const d=document.createElement('button');d.className='del';d.type='button';d.textContent='删除';d.title='从 Routine 删除这个习惯（所有日子都不再有它）';d.onclick=()=>arm(d,'删除',()=>delHabit(x));
+          li.append(b,d)}}
       ul.append(li)}
     L.append(s)}
   // Routine habits not planned for this date: tap to add
@@ -867,7 +894,7 @@ function render(){
         const a=document.createElement('button');a.className='edit';a.type='button';a.textContent='加入';a.onclick=()=>{togglePlan(cur,x.id);toast('已加到'+dayName(cur))};
         const ed=document.createElement('button');ed.className='edit';ed.type='button';ed.textContent='修改';ed.onclick=()=>openEdit('task',x.id);
         const d=document.createElement('button');d.className='del';d.type='button';d.textContent='删除';
-        d.onclick=()=>{if(d.dataset.arm!=='1'){d.dataset.arm='1';d.textContent='确认删除';setTimeout(()=>{if(d.isConnected){d.dataset.arm='';d.textContent='删除'}},3000);return}delHabit(x)};
+        d.onclick=()=>arm(d,'删除',()=>delHabit(x));
         li.append(tx,a,ed,d);ul.append(li)}}
     else for(const x of rest){const b=document.createElement('button');b.type='button';b.className='chip cat-'+catOf(x);const d=document.createElement('i');d.className='catdot';b.append(d,'＋ '+x.title);
       b.onclick=()=>{togglePlan(cur,x.id);toast('已加到'+dayName(cur))};box.append(b)}
@@ -976,9 +1003,9 @@ function renderTpl(){
   if($('tplPage').hidden||drag)return;
   const P=pat(); if(P)curPat=P.id;
   const C=$('pChips');C.textContent='';
-  for(const p of patterns){const b=document.createElement('button');b.type='button';b.className='pchip';b.textContent=p.name||'未命名';b.setAttribute('aria-pressed',p.id===curPat?'true':'false');
+  for(const p of patterns){const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.textContent=p.name||'未命名';b.setAttribute('aria-selected',p.id===curPat?'true':'false');
     b.onclick=()=>{curPat=p.id;renderTpl()};C.append(b)}
-  const add=document.createElement('button');add.type='button';add.className='pchip add';add.textContent='＋ 新模板';
+  const add=document.createElement('button');add.type='button';add.className='add';add.textContent='＋ 新模板';
   add.onclick=()=>{const p={id:'p-'+uid(),name:'新模板 '+(patterns.length+1),items:[],u:now()};patterns.push(p);curPat=p.id;save();renderTpl();setTimeout(()=>{$('pName').focus();$('pName').select()},50)};C.append(add);
   $('pCard').hidden=!P;$('pApply').disabled=!P;$('pDup').hidden=!P;$('pDel').hidden=!P;
   if(!P)return;

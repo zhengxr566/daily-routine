@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>每日 Routine</title>
 <meta name="description" content="每日习惯打卡和习惯库，数据只存在你自己的设备上。">
-<meta name="theme-color" content="#F3F4F1" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0A0E0D" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3F4F1">
+<meta name="color-scheme" content="light only">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -32,26 +32,6 @@
   --ease:cubic-bezier(.2,.8,.2,1);
   color-scheme:light;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0A0E0D; --bg-glow:#0F1F1A; --surface:#131A18; --surface-2:#1A2220; --fg:#EDF3F1; --muted:#8D9A97; --line:rgba(255,255,255,.07); --line-2:rgba(255,255,255,.14);
-  --accent:#43D0AA; --accent-2:#8AE8C8; --accent-soft:rgba(67,208,170,.12); --on-accent:#03241B;
-  --sun:#EDB65C; --done:#5E6B68; --danger:#EC8277; --warn-soft:#2E2715; --warn:#EBCB8D;
-  --c-life:#4FC9A6; --c-work:#82A9F0; --c-research:#B597E6; --c-hobby:#EC9D5B;
-  --c-life-bg:#173029; --c-work-bg:#18253A; --c-research-bg:#251F38; --c-hobby-bg:#33251A;
-  --h0:#1B2321; --h1:#18443A; --h2:#226A57; --h3:#32A083; --h4:#43D0AA;
-  --sh-1:0 0 0 1px rgba(255,255,255,.04),0 10px 30px -14px rgba(0,0,0,.6);
-  --sh-2:0 0 0 1px rgba(255,255,255,.06),0 24px 60px -16px rgba(0,0,0,.75);
-  --glass:rgba(22,29,27,.72); color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0A0E0D; --bg-glow:#0F1F1A; --surface:#131A18; --surface-2:#1A2220; --fg:#EDF3F1; --muted:#8D9A97; --line:rgba(255,255,255,.07); --line-2:rgba(255,255,255,.14);
-  --accent:#43D0AA; --accent-2:#8AE8C8; --accent-soft:rgba(67,208,170,.12); --on-accent:#03241B;
-  --sun:#EDB65C; --done:#5E6B68; --danger:#EC8277; --warn-soft:#2E2715; --warn:#EBCB8D;
-  --c-life:#4FC9A6; --c-work:#82A9F0; --c-research:#B597E6; --c-hobby:#EC9D5B;
-  --c-life-bg:#173029; --c-work-bg:#18253A; --c-research-bg:#251F38; --c-hobby-bg:#33251A;
-  --h0:#1B2321; --h1:#18443A; --h2:#226A57; --h3:#32A083; --h4:#43D0AA;
-  --sh-1:0 0 0 1px rgba(255,255,255,.04),0 10px 30px -14px rgba(0,0,0,.6);
-  --sh-2:0 0 0 1px rgba(255,255,255,.06),0 24px 60px -16px rgba(0,0,0,.75);
-  --glass:rgba(22,29,27,.72); color-scheme:dark}
 *{box-sizing:border-box}
 html{padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
 body{margin:0;min-height:100vh;background:radial-gradient(1200px 520px at 85% -120px,var(--bg-glow),transparent 70%),var(--bg);background-attachment:fixed;color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.55;letter-spacing:.005em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;-webkit-tap-highlight-color:transparent}
@@ -292,6 +272,63 @@ li.is-done .title{color:var(--done);text-decoration:line-through;text-decoration
 .steps li::before{display:none}
 .steps li:hover{background:none}
 .steps a{color:var(--accent);font-weight:600}
+/* future dates + one-offs + rest days */
+.stats .links{display:flex;gap:8px;margin-left:auto}
+.stats .links .ylink{margin-left:0}
+.past.plan{background:var(--accent-soft);color:var(--accent)}
+.wd.fut .pip{border-style:dashed}
+li.is-fut .chk{border-style:dashed;cursor:default;background:none}
+li.is-fut .chk:hover{border-color:var(--line-2)}
+.once{font-style:normal;font-size:10.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:1px 7px;margin-left:6px;white-space:nowrap}
+.restsec h2{margin-bottom:8px}
+li .edit,li .del{padding:6px 7px;flex:none}
+.chips-rest{display:flex;flex-wrap:wrap;gap:6px}
+.chips-rest .chip{background:var(--surface);color:var(--muted)}
+/* week calendar page */
+.wlabel{font-size:20px!important;min-width:0!important;flex:1}
+.wkcard{padding:6px 8px 8px}
+.wk{display:flex;flex-direction:column}
+.wrow{display:grid;grid-template-columns:minmax(78px,1.15fr) repeat(7,minmax(0,1fr));align-items:center;gap:0;min-height:44px;position:relative}
+.wrow:not(.whead):not(.wfoot)+.wrow:not(.wfoot)::before{content:"";position:absolute;top:0;left:4px;right:4px;height:1px;background:var(--line)}
+.whead{position:sticky;top:calc(env(safe-area-inset-top,0px) + 60px);z-index:3;background:var(--surface);padding:6px 0;border-bottom:1px solid var(--line);min-height:56px}
+.wname{min-width:0;display:flex;align-items:center;font-size:13px;font-weight:500;line-height:1.3;padding:6px 4px;overflow:hidden}
+.wname span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.wname .catdot{flex:none}
+.wname .once{margin-left:4px;font-size:9.5px;padding:1px 5px;flex:none}
+.wday{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border-radius:12px;cursor:pointer;color:var(--muted);font:500 11px var(--f-body)}
+.wday b{font:700 15px var(--f-num);color:var(--fg);width:28px;height:28px;display:grid;place-items:center;border-radius:50%;font-variant-numeric:tabular-nums}
+.wday:hover{background:var(--surface-2)}
+.wday.fut b{color:var(--muted)}
+.wday.is-today{color:var(--accent);font-weight:700}
+.wday.is-today b{background:linear-gradient(140deg,var(--accent-2),var(--accent));color:var(--on-accent);box-shadow:0 4px 10px -4px color-mix(in srgb,var(--accent) 70%,transparent)}
+.wday.sel:not(.is-today) b{background:var(--accent-soft)}
+.wper{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:600;letter-spacing:.14em;color:var(--muted);padding:12px 4px 4px}
+.wper .sw{width:6px;height:6px;border-radius:50%}
+.c{justify-self:center;width:28px;height:28px;border-radius:50%;border:0;padding:0;background:none;display:grid;place-items:center;cursor:pointer;font:600 11px var(--f-body);color:var(--muted)}
+.c:active:not(:disabled){transform:scale(.88)}
+.c.na{cursor:default}
+.c.na::after{content:"";width:4px;height:4px;border-radius:50%;background:var(--line)}
+.c.todo{border:1.5px solid var(--line-2);background:var(--surface)}
+.c.todo:hover{border-color:var(--cc)}
+.c.todo.now{border-color:var(--cc);box-shadow:0 0 0 3px var(--cbg)}
+.c.done{background:var(--cc);box-shadow:0 3px 8px -3px var(--cc);animation:pop .3s var(--ease)}
+.c.done::after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2.2px 2.2px 0;transform:translateY(-1px) rotate(45deg)}
+.c.plan{border:1.5px dashed color-mix(in srgb,var(--cc) 55%,transparent);background:var(--cbg)}
+.c.plan:hover{border-style:solid}
+.c.rest{background:var(--surface-2);color:var(--done);border:1.5px solid var(--line)}
+.tcol{position:relative}
+.wfoot{border-top:1px solid var(--line);margin-top:6px;padding-top:4px}
+.wfoot .wname{color:var(--muted);font-size:12px}
+.wf{display:flex;flex-direction:column;align-items:center;gap:2px;font:600 11px var(--f-num);color:var(--muted);font-variant-numeric:tabular-nums}
+.wf.tcol span{color:var(--accent)}
+.wadd{border:0;width:26px;height:26px;border-radius:9px;background:var(--surface-2);color:var(--accent);font-size:15px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.wadd:hover{background:var(--accent-soft)}
+.wempty{padding:20px 6px;color:var(--muted);font-size:13.5px;line-height:1.6}
+.wlegend{display:flex;justify-content:center;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);--cc:var(--accent);--cbg:var(--accent-soft)}
+.wlegend span{display:flex;align-items:center;gap:6px}
+.wlegend .c{width:16px;height:16px;cursor:default;font-size:9px;animation:none}
+.wlegend .c.done::after{width:3px;height:7px;border-width:0 1.8px 1.8px 0}
+.wlegend .c.rest{border-width:1px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:14px;font-size:13.5px;font-weight:500;z-index:30;max-width:calc(100% - 32px);text-align:center;box-shadow:var(--sh-2);animation:toastIn .3s var(--ease) both}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
 @media (max-width:360px){.pick h1{font-size:26px}.dial{width:78px;height:78px}}
@@ -319,10 +356,22 @@ li.is-done .title{color:var(--done);text-decoration:line-through;text-decoration
   </header>
   <div class="past" id="pastNote" hidden></div>
   <div class="week" id="week"></div>
-  <div class="stats"><span>连续全勤 <b id="streak">0</b> 天</span><span id="rateLabel">这 7 天完成率 <b id="rate7">0%</b></span><button class="ylink" id="yearBtn" type="button">年度日历 ›</button></div>
+  <div class="stats"><span>连续全勤 <b id="streak">0</b> 天</span><span id="rateLabel">这 7 天完成率 <b id="rate7">0%</b></span><span class="links"><button class="ylink" id="weekBtn" type="button">周视图 ›</button><button class="ylink" id="yearBtn" type="button">年度日历 ›</button></span></div>
   <div class="remind" id="remind" hidden><span id="remindText"></span><button class="mini" type="button" id="remindBtn">去备份</button></div>
   <div id="lists"></div>
   <p class="note"><span id="saveNote">数据只保存在这台设备的浏览器里</span><br><button class="link" id="syncBtn" type="button">手机电脑同步</button> · <button class="link" id="bkBtn" type="button">备份与恢复</button></p>
+</main>
+
+<!-- ============ page: week calendar ============ -->
+<main class="wrap" id="weekPage" hidden>
+  <div class="topbar"><button class="back" id="weekBack" type="button">‹ 返回</button><h1>周视图</h1><button class="ylink" id="wToday" type="button" hidden>回到本周</button></div>
+  <div class="yearbar">
+    <button class="nav" id="wPrev" type="button" aria-label="上一周">‹</button><b id="wLabel" class="wlabel"></b><button class="nav" id="wNext" type="button" aria-label="下一周">›</button>
+  </div>
+  <div class="ystats" id="wStats"></div>
+  <div class="card wkcard"><div class="wk" id="wk"></div></div>
+  <div class="wlegend"><span><i class="c done"></i>完成</span><span><i class="c todo"></i>待打卡</span><span><i class="c plan"></i>计划</span><span><i class="c rest">休</i>休息</span></div>
+  <p class="note">点过去和今天的格子打卡；点未来的格子让习惯那天<b>休息</b>或恢复。<br>点日期进入那一天，点 ＋ 给那天加一项。</p>
 </main>
 
 <!-- ============ page: habit library ============ -->
@@ -447,6 +496,7 @@ li.is-done .title{color:var(--done);text-decoration:line-through;text-decoration
     <label>时段<select id="fPeriod"><option value="am">早晨</option><option value="day">白天</option><option value="pm">晚上</option></select></label>
     <label class="full">大概什么时候（可选）<input id="fWhen" maxlength="30" placeholder="例如：周末睡前、午饭后" autocomplete="off"></label>
     <label class="full" id="fNoteWrap" hidden>为什么想坚持（可选）<input id="fNote" maxlength="80" placeholder="例如：睡得更安稳" autocomplete="off"></label>
+    <label class="full check" id="fOnceWrap"><input id="fOnce" type="checkbox"><span id="fOnceTxt">只在这一天做（不每天重复）</span></label>
     <label class="full check" id="fSaveWrap"><input id="fSaveLib" type="checkbox" checked>同时存入习惯库</label>
     <div class="row"><button type="button" class="btn ghost" id="cancel">取消</button><button type="submit" class="btn">保存</button></div>
   </form>
@@ -494,7 +544,7 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 let cur=todayKey(); // the date being viewed
 
 const norm=s=>String(s||'').trim().toLowerCase();
-const inRoutine=title=>tasks.some(t=>norm(t.title)===norm(title));
+const inRoutine=title=>tasks.some(t=>!t.only&&norm(t.title)===norm(title)); // one-off items don't count as habits
 const inLib=title=>library.some(h=>norm(h.title)===norm(title));
 function toLib(t,note){if(inLib(t.title))return false;library.unshift({id:uid(),title:t.title,note:note||'',period:t.period,when:t.when||'',cat:catOf(t),addedAt:todayKey(),u:now()});return true}
 function stampDay(k){if(days[k])days[k].u=now()}
@@ -521,16 +571,32 @@ function canon(x){const by=(p,q)=>p.id<q.id?-1:1;const days={};for(const k of Ob
 if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(()=>{})}
 
 /* ---------- logic ---------- */
-// a task shows on a date only from the day it was added (tasks without `since` show on every date)
-const tasksOn=k=>tasks.filter(t=>!t.since||t.since<=k);
+// a task shows on a date only from the day it was added (tasks without `since` show on every date);
+// `only` = a one-off that shows on that single date; days[k].skip = habits resting on that date
+const planOn=k=>tasks.filter(t=>(!t.since||t.since<=k)&&(!t.only||t.only===k));
+const skipped=(k,id)=>!!(days[k]&&days[k].skip&&days[k].skip.includes(id));
+const tasksOn=k=>planOn(k).filter(t=>!skipped(k,t.id));
 function dayRec(k){return days[k]||{done:[],total:0}}
 function doneOn(k){const vis=tasksOn(k);return dayRec(k).done.filter(x=>vis.some(t=>t.id===x))}
-function toggle(id){
-  const k=cur, vis=tasksOn(k);
-  const r={done:doneOn(k),total:vis.length,u:now()};
+function toggle(id,k=cur){
+  if(k>todayKey())return; // can't complete the future
+  const vis=tasksOn(k);
+  const r={...dayRec(k),done:doneOn(k),total:vis.length,u:now()};
   const i=r.done.indexOf(id); i>=0?r.done.splice(i,1):r.done.push(id);
   days[k]=r; prune(); save(); render();
 }
+// let a habit rest on one date (or bring it back)
+function toggleSkip(k,id){
+  const r={...dayRec(k),u:now()};const sk=new Set(r.skip||[]);
+  if(sk.has(id))sk.delete(id);else{sk.add(id);r.done=(r.done||[]).filter(x=>x!==id)}
+  r.skip=[...sk];if(!r.skip.length)delete r.skip;days[k]=r;r.total=tasksOn(k).length;
+  save();render();
+}
+// keep the saved day totals in step after tasks change (past days before `from` keep their history)
+function refreshTotals(from){for(const k in days)if(k>=from){days[k].total=tasksOn(k).length;stampDay(k)}}
+const sortKey=x=>{if(x.at!=null)return x.at;const m=/(\d{1,2}):(\d{2})/.exec(x.when||'');return m?+m[1]*60+ +m[2]:9999};
+const MAXK=()=>shift(todayKey(),366); // furthest date you can plan
+const dayName=k=>{const d=parse(k);return (d.getMonth()+1)+' 月 '+d.getDate()+' 日'};
 function prune(){const ck=shift(todayKey(),-730);for(const k in days)if(k<ck)delete days[k]}
 function ratio(k){
   if(k===todayKey()){const n=tasksOn(k).length;return n?doneOn(k).length/n:0}
@@ -539,7 +605,7 @@ function streak(){let n=0,k=todayKey();if(ratio(k)<1)k=shift(k,-1);
   while(ratio(k)>=1&&(k===todayKey()||dayRec(k).total>0)){n++;k=shift(k,-1)}return n}
 
 /* ---------- date navigation ---------- */
-function setDate(k){const t=todayKey();if(!k)return;if(k>t)k=t;cur=k;render()}
+function setDate(k){if(!k)return;if(k>MAXK())k=MAXK();cur=k;render()}
 $('prevDay').onclick=()=>setDate(shift(cur,-1));
 $('nextDay').onclick=()=>setDate(shift(cur,1));
 $('goToday').onclick=()=>setDate(todayKey());
@@ -548,14 +614,14 @@ $('datePick').addEventListener('click',e=>{try{e.target.showPicker()}catch(_){}}
 
 /* ---------- render: main page ---------- */
 function render(){
-  const t=todayKey(); if(cur>t)cur=t;
-  const d=parse(cur), isToday=cur===t, ago=daysBetween(cur,t);
-  $('weekday').textContent=d.getFullYear()+' 年 · '+WD[d.getDay()]+(isToday?' · 今天':ago===1?' · 昨天':' · '+ago+' 天前');
-  $('dateTitle').textContent=(d.getMonth()+1)+' 月 '+d.getDate()+' 日';
-  $('datePick').value=cur; $('datePick').max=t;
-  $('nextDay').disabled=isToday; $('goToday').hidden=isToday;
-  $('pastNote').hidden=isToday;
-  $('pastNote').textContent='正在查看过去的日期。可以补打卡，也可以取消打卡。';
+  const t=todayKey(); if(cur>MAXK())cur=MAXK();
+  const d=parse(cur), isToday=cur===t, ago=daysBetween(cur,t), fut=cur>t;
+  $('weekday').textContent=d.getFullYear()+' 年 · '+WD[d.getDay()]+(isToday?' · 今天':ago===1?' · 昨天':ago===-1?' · 明天':ago===-2?' · 后天':ago<0?' · '+(-ago)+' 天后':' · '+ago+' 天前');
+  $('dateTitle').textContent=dayName(cur);
+  $('datePick').value=cur; $('datePick').max=MAXK();
+  $('nextDay').disabled=cur>=MAXK(); $('goToday').hidden=isToday;
+  $('pastNote').hidden=isToday; $('pastNote').classList.toggle('plan',fut);
+  $('pastNote').textContent=fut?'正在安排未来的一天。点「添加」可以加只在这天做的事项；点「编辑」可以让某个习惯这天休息。':'正在查看过去的日期。可以补打卡，也可以取消打卡。';
   const vis=tasksOn(cur), done=doneOn(cur);
   const p=isToday?(vis.length?done.length/vis.length:0):ratio(cur);
   $('ring').style.strokeDashoffset=String(226.2*(1-p));
@@ -564,7 +630,7 @@ function render(){
   const w=$('week');w.textContent='';let sum=0;
   for(let i=6;i>=0;i--){const dk=shift(cur,-i),dd=parse(dk),r=ratio(dk);sum+=r;
     const el=document.createElement('button');el.type='button';
-    el.className='wd'+(r>=1?' full':'')+(dk===cur?' sel':'')+(dk===t?' is-today':'');
+    el.className='wd'+(r>=1?' full':'')+(dk===cur?' sel':'')+(dk===t?' is-today':'')+(dk>t?' fut':'');
     el.setAttribute('aria-label',(dd.getMonth()+1)+'月'+dd.getDate()+'日，完成 '+Math.round(r*100)+'%');
     el.innerHTML='<span></span><div class="pip"><i></i><em></em></div>';
     el.querySelector('span').textContent=dk===t?'今天':WD[dd.getDay()].slice(1);
@@ -572,7 +638,7 @@ function render(){
     el.onclick=()=>setDate(dk);
     w.appendChild(el)}
   $('streak').textContent=streak(); $('rate7').textContent=Math.round(sum/7*100)+'%';
-  $('rateLabel').firstChild.textContent=isToday?'近 7 天完成率 ':'这 7 天完成率 ';
+  $('rateLabel').firstChild.textContent=isToday?'近 7 天完成率 ':'这 7 天完成率 ';$('rateLabel').hidden=fut;
   // lists
   const L=$('lists');L.textContent='';
   if(!tasks.length){
@@ -580,28 +646,38 @@ function render(){
     $('tpl').onclick=()=>go('templates');
     $('tplLib').onclick=()=>go('library');
   }else if(!vis.length){
-    L.innerHTML='<div class="empty"><h3>这一天还没有事项</h3><p>现在的事项都是这天之后才添加的。在这一天点「添加」，可以补记这一天的事项。</p></div>';
-  }else for(const P of PERIODS){
-    const sk=x=>{if(x.at!=null)return x.at;const m=/(\d{1,2}):(\d{2})/.exec(x.when||'');return m?+m[1]*60+ +m[2]:9999};
-    const list=vis.filter(x=>x.period===P.k).sort((a,b)=>sk(a)-sk(b));
+    L.innerHTML=fut?'<div class="empty"><h3>这一天没有安排</h3><p>点「添加」可以给这一天加事项。</p></div>':'<div class="empty"><h3>这一天还没有事项</h3><p>现在的事项都是这天之后才添加的。在这一天点「添加」，可以补记这一天的事项。</p></div>';
+  }
+  if(tasks.length&&vis.length)for(const P of PERIODS){
+    const list=vis.filter(x=>x.period===P.k).sort((a,b)=>sortKey(a)-sortKey(b));
     if(!list.length&&!editing)continue;
     const s=document.createElement('section');
     s.innerHTML='<h2><span class="sw"></span></h2><ul></ul>';
     s.querySelector('.sw').style.background=P.c; s.querySelector('h2').append(P.name+' · '+list.filter(x=>done.includes(x.id)).length+'/'+list.length);
     const ul=s.querySelector('ul');
     if(!list.length)ul.innerHTML='<div class="empty-sec">这个时段还没有事项</div>';
-    for(const x of list){const li=document.createElement('li');const isD=done.includes(x.id);li.className=isD?'is-done':'';
-      const cb=document.createElement('input');cb.type='checkbox';cb.className='chk';cb.id='c-'+x.id;cb.checked=isD;cb.setAttribute('aria-label',x.title);cb.onchange=()=>toggle(x.id);
+    for(const x of list){const li=document.createElement('li');const isD=done.includes(x.id);li.className=(isD?'is-done':'')+(fut?' is-fut':'');
+      const cb=document.createElement('input');cb.type='checkbox';cb.className='chk';cb.id='c-'+x.id;cb.checked=isD;cb.disabled=fut;cb.setAttribute('aria-label',x.title);cb.onchange=()=>toggle(x.id);
       const tx=document.createElement('label');tx.className='t';tx.htmlFor=cb.id;
       const ti=document.createElement('span');ti.className='title';ti.textContent=x.title;tx.append(ti);
-      const mt=document.createElement('span');mt.className='meta cat-'+catOf(x);const dot=document.createElement('i');dot.className='catdot';mt.append(dot,CNAME[catOf(x)]+(x.when?' · '+x.when:''));tx.append(mt);
+      const mt=document.createElement('span');mt.className='meta cat-'+catOf(x);const dot=document.createElement('i');dot.className='catdot';mt.append(dot,CNAME[catOf(x)]+(x.when?' · '+x.when:''));
+      if(x.only){const o=document.createElement('em');o.className='once';o.textContent='仅这天';mt.append(o)}
+      tx.append(mt);
       li.append(cb,tx);
       if(editing){tx.htmlFor='';tx.onclick=()=>openEdit('task',x.id);
         const ed=document.createElement('button');ed.className='edit';ed.type='button';ed.textContent='修改';ed.onclick=()=>openEdit('task',x.id);li.append(ed)}
+      if(editing&&!x.only){const b=document.createElement('button');b.className='edit';b.type='button';b.textContent='休息';b.title='只让这一天休息';b.onclick=()=>{toggleSkip(cur,x.id);toast('「'+x.title+'」'+dayName(cur)+'休息')};li.append(b)}
       if(editing){const b=document.createElement('button');b.className='del';b.type='button';b.textContent='删除';
-        b.onclick=()=>{tasks=tasks.filter(y=>y.id!==x.id);gone[x.id]=now();const r=days[t];if(r){r.done=r.done.filter(y=>y!==x.id);r.total=tasksOn(t).length;r.u=now()}
-          const moved=toLib(x);save();render();toast(moved?'已从 Routine 移除，保存在习惯库':'已从 Routine 移除（习惯库里还有）')};li.append(b)}
+        b.onclick=()=>{tasks=tasks.filter(y=>y.id!==x.id);gone[x.id]=now();
+          if(x.only){refreshTotals(x.only);save();render();toast('已删除');return}
+          refreshTotals(t);const moved=toLib(x);save();render();toast(moved?'已从 Routine 移除，保存在习惯库':'已从 Routine 移除（习惯库里还有）')};li.append(b)}
       ul.append(li)}
+    L.append(s)}
+  // habits resting on this date
+  const rest=planOn(cur).filter(x=>skipped(cur,x.id));
+  if(rest.length){const s=document.createElement('section');s.className='restsec';s.innerHTML='<h2>这天休息 · '+rest.length+'</h2><div class="chips-rest"></div>';
+    for(const x of rest){const b=document.createElement('button');b.type='button';b.className='chip cat-'+catOf(x);const d=document.createElement('i');d.className='catdot';b.append(d,x.title+' · 恢复');
+      b.onclick=()=>{toggleSkip(cur,x.id);toast('已恢复「'+x.title+'」')};s.lastChild.append(b)}
     L.append(s)}
   $('editBtn').textContent=editing?'完成':'编辑';
   const has=tasks.length||library.length, ds=lastBackup?daysBetween(lastBackup,t):Infinity;
@@ -610,7 +686,7 @@ function render(){
   $('saveNote').textContent=!storageOk?'当前浏览器无法保存数据（无痕模式？）':syncStatusText();
   const idle=library.filter(h=>!inRoutine(h.title)).length;
   $('libBtn').textContent=idle?'习惯库·'+idle:'习惯库';
-  renderLib(); renderChips(); renderYear(); renderTpl();
+  renderLib(); renderChips(); renderYear(); renderTpl(); renderWeek();
 }
 
 /* ---------- page: habit library ---------- */
@@ -646,7 +722,7 @@ function renderLib(){
     const ed=document.createElement('button');ed.type='button';ed.className='edit';ed.textContent='修改';ed.onclick=()=>openEdit('lib',h.id);acts.append(ed);
     if(inRoutine(h.title)){const g=document.createElement('span');g.className='tag';g.textContent='坚持中';acts.append(g)}
     else{const a=document.createElement('button');a.type='button';a.className='mini';a.textContent='加入';
-      a.onclick=()=>{const t=todayKey();tasks.push({id:uid(),title:h.title,period:h.period||'day',when:h.when||'',cat:catOf(h),since:t,u:now()});if(days[t]){days[t].total=tasksOn(t).length;stampDay(t)}save();render();toast('已加入'+(PNAME[h.period]||'')+'的 Routine')};acts.append(a)}
+      a.onclick=()=>{const t=todayKey();tasks.push({id:uid(),title:h.title,period:h.period||'day',when:h.when||'',cat:catOf(h),since:t,u:now()});refreshTotals(t);save();render();toast('已加入'+(PNAME[h.period]||'')+'的 Routine')};acts.append(a)}
     const d=document.createElement('button');d.type='button';d.className='del';d.textContent='删除';
     d.onclick=()=>{if(d.dataset.arm!=='1'){d.dataset.arm='1';d.textContent='确认删除';setTimeout(()=>{if(d.isConnected){d.dataset.arm='';d.textContent='删除'}},3000);return}
       library=library.filter(x=>x.id!==h.id);gone[h.id]=now();save();render();toast('已从习惯库删除')};
@@ -660,7 +736,7 @@ $('libForm').addEventListener('submit',e=>{e.preventDefault();const title=$('lTi
 
 /* ---------- routing between the two pages ---------- */
 let navigatedIn=false;
-const PAGES={library:'libPage',year:'yearPage',templates:'tplPage'};
+const PAGES={library:'libPage',year:'yearPage',templates:'tplPage',week:'weekPage'};
 function go(page){if(PAGES[page]){navigatedIn=true;location.hash=page}else back()}
 function back(){if(navigatedIn){navigatedIn=false;history.back()}else{history.replaceState(null,'',location.pathname+location.search);route()}}
 function route(){
@@ -669,6 +745,7 @@ function route(){
   $('mainPage').hidden=sub;for(const [k,id] of Object.entries(PAGES))$(id).hidden=k!==page;$('bottomBar').hidden=sub;
   closeSheet();window.scrollTo(0,0);
   if(yr){viewYear=parse(cur).getFullYear()}
+  if(page==='week'){viewWeek=monday(cur)}
   if(lib){$('lTitle').value='';$('lNote').value='';$('lWhen').value='';const h=new Date().getHours();$('lPeriod').value=h<11?'am':h<18?'day':'pm';if(libCat)$('lCat').value=libCat}
   else navigatedIn=false;
   render();
@@ -678,6 +755,8 @@ $('libBtn').onclick=()=>go('library');
 $('libBack').onclick=back;
 $('yearBtn').onclick=()=>go('year');
 $('yearBack').onclick=back;
+$('weekBtn').onclick=()=>go('week');
+$('weekBack').onclick=back;
 
 /* ---------- page: calendar-style routine templates ---------- */
 const HH=56, D0=5, D1=24;            // px per hour, first and last hour shown
@@ -803,7 +882,7 @@ $('bDel').onclick=e=>{const b=e.currentTarget;if(b.dataset.arm!=='1'){b.dataset.
 $('pName').addEventListener('change',()=>{const P=pat();if(!P)return;const v=$('pName').value.trim()||'未命名';if(v!==P.name){P.name=v;touchPat(P);renderTpl()}});
 $('pApply').onclick=()=>{const P=pat();if(!P)return;const t=todayKey();let n=0;
   for(const x of [...P.items].sort((a,b)=>toMin(a.start)-toMin(b.start)))if(!inRoutine(x.title)){tasks.push({id:uid(),title:x.title,cat:catOf(x),when:approx(x),at:toMin(x.start),period:periodOf(x.start),since:t,u:now()});n++}
-  if(days[t]){days[t].total=tasksOn(t).length;stampDay(t)}
+  refreshTotals(t);
   save();render();toast(n?'已把 '+n+' 项加入 Routine':'都已经在 Routine 里了')};
 $('pDup').onclick=()=>{const P=pat();if(!P)return;const c={id:'p-'+uid(),name:P.name+' 副本',u:now(),items:P.items.map(x=>({...x,id:uid()}))};patterns.push(c);curPat=c.id;save();renderTpl();toast('已复制，可以改名和修改')};
 $('pDel').onclick=e=>{const b=e.currentTarget,P=pat();if(!P)return;
@@ -834,7 +913,7 @@ let viewYear=new Date().getFullYear(), yTask='';
 function level(r){return r>=1?4:r>=.67?3:r>=.34?2:r>0?1:0}
 function dayLevel(k){
   if(!yTask)return level(ratio(k));
-  const t=tasks.find(x=>x.id===yTask);if(!t||(t.since&&k<t.since))return -1;
+  const t=tasks.find(x=>x.id===yTask);if(!t||(t.since&&k<t.since)||skipped(k,t.id))return -1;
   return dayRec(k).done.includes(yTask)?4:0;
 }
 function renderYear(){
@@ -847,7 +926,7 @@ function renderYear(){
   // habit filter
   const sel=$('ySel');if(yTask&&!tasks.some(x=>x.id===yTask))yTask='';
   sel.textContent='';const o0=new Option('全部事项','');sel.append(o0);
-  for(const c of CATS){const xs=tasks.filter(y=>catOf(y)===c.k);if(!xs.length)continue;const g=document.createElement('optgroup');g.label=c.name;for(const x of xs)g.append(new Option(x.title,x.id));sel.append(g)}
+  for(const c of CATS){const xs=tasks.filter(y=>!y.only&&catOf(y)===c.k);if(!xs.length)continue;const g=document.createElement('optgroup');g.label=c.name;for(const x of xs)g.append(new Option(x.title,x.id));sel.append(g)}
   sel.value=yTask;
   // stats for the year (up to today)
   let full=0,tracked=0,sum=0,best=0,run=0;
@@ -886,6 +965,67 @@ $('yPrev').onclick=()=>{viewYear--;renderYear()};
 $('yNext').onclick=()=>{viewYear++;renderYear()};
 $('ySel').onchange=e=>{yTask=e.target.value;renderYear()};
 
+/* ---------- page: week calendar (rows = items, columns = Mon..Sun) ---------- */
+const monday=k=>shift(k,-((parse(k).getDay()+6)%7));
+let viewWeek=monday(todayKey());
+function renderWeek(){
+  if($('weekPage').hidden)return;
+  const t=todayKey(), W=[...Array(7)].map((_,i)=>shift(viewWeek,i));
+  const a=parse(W[0]), b=parse(W[6]);
+  $('wLabel').textContent=(a.getMonth()+1)+'月'+a.getDate()+'日 – '+(a.getMonth()===b.getMonth()?'':(b.getMonth()+1)+'月')+b.getDate()+'日';
+  const thisWeek=monday(t)===viewWeek;$('wToday').hidden=thisWeek;
+  $('wNext').disabled=W[6]>=MAXK();
+  // rows: every habit active in this week + one-offs that fall in it
+  const rows=tasks.filter(x=>x.only?W.includes(x.only):(!x.since||x.since<=W[6]));
+  // stats
+  let sumR=0,nR=0,full=0,planned=0;
+  for(const k of W){if(k<=t){const n=tasksOn(k).length;if(n){sumR+=ratio(k);nR++;if(ratio(k)>=1)full++}}else planned+=tasksOn(k).length}
+  $('wStats').innerHTML='<div><b></b><span>完成率</span></div><div><b></b><span>全勤天数</span></div><div><b></b><span>未来计划</span></div>';
+  const bs=$('wStats').querySelectorAll('b');bs[0].textContent=nR?Math.round(sumR/nR*100)+'%':'–';bs[1].textContent=full+' 天';bs[2].textContent=planned+' 项';
+  const G=$('wk');G.textContent='';
+  const cell=(cls,txt)=>{const e=document.createElement('div');e.className=cls;if(txt!=null)e.textContent=txt;return e};
+  // header
+  const hd=cell('wrow whead');hd.append(cell('wname'));
+  for(const k of W){const d=parse(k);const h=document.createElement('button');h.type='button';
+    h.className='wday'+(k===t?' is-today':'')+(k===cur?' sel':'')+(k>t?' fut':'');
+    h.innerHTML='<span></span><b></b>';h.firstChild.textContent=WD[d.getDay()].slice(1);h.lastChild.textContent=d.getDate();
+    h.setAttribute('aria-label','打开 '+dayName(k));h.onclick=()=>{cur=k;back()};hd.append(h)}
+  G.append(hd);
+  if(!rows.length){const e=cell('wempty','这一周还没有事项。点下面的 ＋ 给某一天加一项，或回到首页添加每日习惯。');G.append(e)}
+  for(const P of PERIODS){
+    const list=rows.filter(x=>x.period===P.k).sort((x,y)=>(!!x.only-!!y.only)||sortKey(x)-sortKey(y));if(!list.length)continue;
+    const ph=cell('wper');const sw=cell('sw');sw.style.background=P.c;ph.append(sw,P.name);G.append(ph);
+    for(const x of list){
+      const r=cell('wrow cat-'+catOf(x));
+      const nm=cell('wname');const dot=document.createElement('i');dot.className='catdot';const tt=document.createElement('span');tt.textContent=x.title;nm.append(dot,tt);
+      if(x.only){const o=document.createElement('em');o.className='once';o.textContent='仅一天';nm.append(o)}
+      nm.title=x.title;r.append(nm);
+      for(const k of W){
+        const on=(!x.since||x.since<=k)&&(!x.only||x.only===k);
+        const c=document.createElement('button');c.type='button';
+        const lab=dayName(k)+' '+x.title;
+        if(!on){c.className='c na';c.disabled=true;c.setAttribute('aria-label',lab+'：不在计划内')}
+        else if(skipped(k,x.id)){c.className='c rest';c.textContent='休';c.setAttribute('aria-label',lab+'：休息，点一下恢复');c.onclick=()=>{toggleSkip(k,x.id);toast('已恢复 '+dayName(k)+'「'+x.title+'」')}}
+        else if(k>t){c.className='c plan';c.setAttribute('aria-label',lab+'：计划中，点一下让它这天休息');
+          c.onclick=()=>{if(x.only){toast('单次事项可以在那天的「编辑」里删除');return}toggleSkip(k,x.id);toast(dayName(k)+'「'+x.title+'」休息')}}
+        else{const dn=dayRec(k).done.includes(x.id);c.className='c '+(dn?'done':'todo')+(k===t?' now':'');c.setAttribute('aria-label',lab+(dn?'：已完成':'：未完成')+'，点一下切换');c.setAttribute('aria-pressed',dn?'true':'false');c.onclick=()=>toggle(x.id,k)}
+        if(k===t)c.classList.add('tcol');
+        r.append(c)}
+      G.append(r)}
+  }
+  // footer: per-day progress + add
+  const ft=cell('wrow wfoot');ft.append(cell('wname','每天'));
+  for(const k of W){const f=cell('wf'+(k===t?' tcol':''));const n=tasksOn(k).length;
+    const p=document.createElement('span');p.textContent=k<=t?(n?Math.round(ratio(k)*100)+'%':'–'):n+'项';
+    const add=document.createElement('button');add.type='button';add.className='wadd';add.textContent='＋';add.setAttribute('aria-label','给 '+dayName(k)+' 加一项');
+    add.onclick=()=>{cur=k;openSheet(true)};
+    f.append(p,add);ft.append(f)}
+  G.append(ft);
+}
+$('wPrev').onclick=()=>{viewWeek=shift(viewWeek,-7);renderWeek()};
+$('wNext').onclick=()=>{viewWeek=shift(viewWeek,7);renderWeek()};
+$('wToday').onclick=()=>{viewWeek=monday(todayKey());renderWeek()};
+
 /* ---------- add sheet ---------- */
 let picked=null;
 function renderChips(){
@@ -894,28 +1034,30 @@ function renderChips(){
   for(const h of idle){const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=h.title;b.setAttribute('aria-pressed',picked===h.id?'true':'false');
     b.onclick=()=>{picked=h.id;$('fTitle').value=h.title;$('fPeriod').value=h.period||'day';$('fWhen').value=h.when||'';$('fCat').value=catOf(h);renderChips();syncSaveBox()};c.append(b)}
 }
-function syncSaveBox(){$('fSaveWrap').hidden=!!editT||inLib($('fTitle').value)}
+function syncSaveBox(){$('fSaveWrap').hidden=!!editT||$('fOnce').checked||inLib($('fTitle').value);
+  if(!editT)$('sheetTitle').textContent=$('fOnce').checked?'添加到 '+dayName(cur):cur===todayKey()?'添加每日事项':'添加每日事项（从 '+dayName(cur)+' 起）'}
+$('fOnce').addEventListener('change',syncSaveBox);
 $('fTitle').addEventListener('input',()=>{if(editT)return;picked=null;renderChips();syncSaveBox()});
 let editT=null; // {kind:'task'|'lib', id} while the sheet edits an existing item
-function sheetMode(on){editT=on;$('fNoteWrap').hidden=!(on&&on.kind==='lib')}
+function sheetMode(on){editT=on;$('fNoteWrap').hidden=!(on&&on.kind==='lib');$('fOnceWrap').hidden=!!on}
 function openEdit(kind,id){const src=kind==='task'?tasks:library;const x=src.find(y=>y.id===id);if(!x)return;
   closeSheet();$('sheet').hidden=false;$('scrim').hidden=false;
   $('fTitle').value=x.title;$('fCat').value=catOf(x);$('fPeriod').value=x.period||'day';$('fWhen').value=x.when||'';$('fNote').value=x.note||'';
   $('refBox').hidden=true;$('chipBox').hidden=true;$('fSaveWrap').hidden=true;sheetMode({kind,id});
   $('sheetTitle').textContent=kind==='task'?'修改事项':'修改习惯'}
-function openSheet(){closeSheet();sheetMode(null);$('sheet').hidden=false;$('scrim').hidden=false;$('fTitle').value='';$('fWhen').value='';$('fCat').value='life';picked=null;renderChips();syncSaveBox();renderRef();
-  const d=parse(cur);$('sheetTitle').textContent=cur===todayKey()?'添加事项':'添加事项（从 '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日起）';
+function openSheet(once){closeSheet();sheetMode(null);$('fOnce').checked=!!once;$('fOnceTxt').textContent='只在 '+dayName(cur)+' 做一次（不每天重复）';$('sheet').hidden=false;$('scrim').hidden=false;$('fTitle').value='';$('fWhen').value='';$('fCat').value='life';picked=null;renderChips();syncSaveBox();renderRef();
   const h=new Date().getHours();$('fPeriod').value=h<11?'am':h<18?'day':'pm';if(!library.length)setTimeout(()=>$('fTitle').focus(),50)}
 function closeSheet(){editT=null;$('sheet').hidden=true;$('bkSheet').hidden=true;$('syncSheet').hidden=true;$('blkSheet').hidden=true;$('scrim').hidden=true}
-$('addBtn').onclick=openSheet;$('cancel').onclick=closeSheet;$('scrim').onclick=closeSheet;
+$('addBtn').onclick=()=>openSheet(cur>todayKey());$('cancel').onclick=closeSheet;$('scrim').onclick=closeSheet;
 $('editBtn').onclick=()=>{editing=!editing;render()};
 $('form').addEventListener('submit',e=>{e.preventDefault();const title=$('fTitle').value.trim();if(!title)return;
   if(editT){saveEdit(title);return}
-  if(inRoutine(title)){toast('Routine 里已经有这一项');return}
-  const x={id:uid(),title,period:$('fPeriod').value,when:$('fWhen').value.trim(),cat:$('fCat').value,since:cur,u:now()};
+  const once=$('fOnce').checked;
+  if(once?planOn(cur).some(t=>norm(t.title)===norm(title)):inRoutine(title)){toast(once?'这一天已经有这一项':'Routine 里已经有这一项');return}
+  const x={id:uid(),title,period:$('fPeriod').value,when:$('fWhen').value.trim(),cat:$('fCat').value,since:cur,u:now()};if(once)x.only=cur;
   if(refAt&&norm(refAt.title)===norm(title))x.at=refAt.at;refAt=null;tasks.push(x);
-  if($('fSaveLib').checked)toLib(x);
-  for(const k in days)if(k>=cur&&k<=todayKey()){days[k].total=tasksOn(k).length;stampDay(k)}
+  if($('fSaveLib').checked&&!once)toLib(x);
+  refreshTotals(cur);
   save();closeSheet();render();toast('已添加')});
 
 // save an edited task or library habit; the matching item on the other side (same title) gets the same changes

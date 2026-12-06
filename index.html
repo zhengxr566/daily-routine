@@ -437,6 +437,8 @@ li+li::before{left:48px}
 .bnum:hover{background:rgba(55,53,47,.08)}
 .bcol.fut .bnum{color:var(--muted)}
 .bcol.is-today .bnum{background:var(--today);color:#fff}
+.bhead{align-self:flex-end;display:flex;align-items:center;gap:6px}
+.bwd{display:none}
 .bcard{background:var(--surface);border-radius:6px;box-shadow:var(--sh-card);padding:8px 10px 6px;display:flex;flex-direction:column;gap:2px}
 .btitle{border:0;background:none;padding:0;text-align:left;font:600 14px var(--f-body);color:var(--fg);cursor:pointer}
 .btitle:hover{text-decoration:underline;text-underline-offset:3px}
@@ -521,6 +523,24 @@ li:hover .rowx,.rowx:focus-visible{opacity:1}
   li:hover{background:var(--surface-2)}
 }
 @keyframes dlgIn{from{opacity:0;transform:translate(-50%,-48%) scale(.98)}to{opacity:1;transform:translate(-50%,-50%)}}
+#wBoardBox{container-type:inline-size}
+@container (max-width:880px){
+  #wBoardBox .boardwrap{overflow-x:visible;margin-inline:0;padding-inline:0;scroll-snap-type:none}
+  #wBoardBox .board{grid-template-columns:minmax(0,1fr);min-width:0}
+  #wBoardBox .bdow{display:none}
+  #wBoardBox .bcol{min-height:0;display:grid;grid-template-columns:58px minmax(0,1fr);column-gap:10px;row-gap:0;align-items:start;padding:8px 10px 8px 6px}
+  #wBoardBox .bcol>*:not(.bhead){grid-column:2}
+  #wBoardBox .bcol>.bcard+.badd{margin-top:4px}
+  #wBoardBox .bhead{grid-column:1;grid-row:1/span 4;align-self:start;flex-direction:column;align-items:center;gap:2px;padding-top:2px}
+  #wBoardBox .bwd{display:block;font-size:12px;color:var(--muted)}
+  #wBoardBox .bnum{white-space:nowrap;padding:0 4px}
+  #wBoardBox .bcol.is-today .bwd{color:var(--today);font-weight:600}
+  #wBoardBox .bcol.empty-col .badd{padding-top:6px}
+  #wBoardBox .bcard{padding:8px 12px 6px}
+  #wBoardBox .brow{font-size:14px;padding:4px 0}
+  #wBoardBox .bcol>.bpick{grid-column:auto;left:70px;right:auto;width:calc(100% - 78px);max-width:320px;min-width:0}
+  #wBoardBox .bwin{position:static;max-width:none}
+}
 @media (max-width:360px){.pick h1{font-size:26px}.dial{width:78px;height:78px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -1375,7 +1395,8 @@ function renderBoard(t){
     W.forEach((k,i)=>{
     const dd=parse(k),wd=dd.getDay(),items=tasksOn(k).sort(byPeriod),done=doneOn(k),fut=k>t;
     const col=document.createElement('div');col.className='bcol'+(k===t?' is-today':'')+(fut?' fut':'')+(wd===0||wd===6?' wkend':'')+(items.length?'':' empty-col')+(i>=5?' rt':'');col.dataset.k=k;
-    const num=document.createElement('button');num.type='button';num.className='bnum';num.textContent=dd.getDate()===1?(dd.getMonth()+1)+'月1日':dd.getDate();num.setAttribute('aria-label','打开 '+dayName(k));num.onclick=()=>{cur=k;back()};col.append(num);
+    const num=document.createElement('button');num.type='button';num.className='bnum';num.textContent=dd.getDate()===1?(dd.getMonth()+1)+'月1日':dd.getDate();num.setAttribute('aria-label','打开 '+dayName(k));num.onclick=()=>{cur=k;back()};
+    const hd=document.createElement('div');hd.className='bhead';const wdl=document.createElement('span');wdl.className='bwd';wdl.textContent=k===t?'今天':WD[wd];hd.append(wdl,num);col.append(hd);
     if(items.length){
       const card=document.createElement('div');card.className='bcard';
       const ti=document.createElement('button');ti.type='button';ti.className='btitle';ti.textContent='@'+relName(k);ti.onclick=()=>{cur=k;back()};card.append(ti);
@@ -1401,7 +1422,10 @@ function renderBoard(t){
   if(wScrolled!==viewWeek){const first=!wScrolled;wScrolled=viewWeek;requestAnimationFrame(()=>{
     const row=B.querySelector('.bweek[data-w="'+viewWeek+'"]'),wrap=$('wBoardWrap');if(!row)return;
     const head=B.querySelector('.bdow').offsetHeight;
-    wrap.scrollTo({top:Math.max(0,row.offsetTop-head),behavior:first?'auto':'smooth'});
+    const today=B.querySelector('.bcol.is-today'),list=getComputedStyle(B.querySelector('.bdow')).display==='none';
+    const tIn=today&&today.dataset.k>=viewWeek&&today.dataset.k<=shift(viewWeek,6);
+    const top=list&&tIn?Math.min(today.offsetTop-row.offsetHeight,Math.max(row.offsetTop,today.offsetTop+today.offsetHeight-wrap.clientHeight)):row.offsetTop-head;
+    wrap.scrollTo({top:Math.max(0,top),behavior:first?'auto':'smooth'});
     const c=B.querySelector('.bcol.is-today');wrap.scrollLeft=c&&c.dataset.k>=viewWeek&&c.dataset.k<=shift(viewWeek,6)?Math.max(0,c.offsetLeft-12):0})}
 }
 function boardPicker(k,anchor){

@@ -246,6 +246,23 @@ li.is-done .title{color:var(--done);text-decoration:line-through;text-decoration
 /* categories */
 .cat-life{--cc:var(--c-life);--cbg:var(--c-life-bg)} .cat-work{--cc:var(--c-work);--cbg:var(--c-work-bg)}
 .cat-research{--cc:var(--c-research);--cbg:var(--c-research-bg)} .cat-hobby{--cc:var(--c-hobby);--cbg:var(--c-hobby-bg)}
+.catdot.big{width:10px;height:10px;margin:0}
+.catlist{box-shadow:none;border:1px solid var(--line);border-radius:var(--r-md);margin:4px 0 14px}
+.catlist li{min-height:46px;padding:8px 12px;gap:10px}
+.catlist li+li{border-top:1px solid var(--line)}
+.catlist li::before{display:none}
+.catlist .cname{flex:1;min-width:0;font:500 15px var(--f-body);color:var(--fg)}
+.catlist input.cname{border:0;border-bottom:1px solid transparent;background:none;padding:3px 0;border-radius:0}
+.catlist input.cname:hover{border-bottom-color:var(--line-2)}
+.catlist input.cname:focus{outline:none;border-bottom-color:var(--accent)}
+.catlist .cmeta{font-size:12px;color:var(--muted);white-space:nowrap}
+.catnew{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.catnew input{flex:1 1 180px;min-width:0;font:15px var(--f-body);padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);color:var(--fg)}
+.catnew .btn{padding:10px 16px}
+.swatches{display:flex;gap:6px;flex-wrap:wrap}
+.swatches .sw{width:22px;height:22px;border-radius:50%;border:0;cursor:pointer;box-shadow:0 0 0 2px #fff inset}
+.swatches .sw[aria-checked="true"]{outline:2px solid var(--fg);outline-offset:1px}
+.chip.addcat{border-style:dashed;color:var(--accent);background:none}
 .catdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--cc);margin-right:6px;vertical-align:1px}
 .t .meta{display:block;font-size:12px;color:var(--muted);overflow-wrap:anywhere;margin-top:2px}
 .catbar{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px}
@@ -670,6 +687,18 @@ li:hover .rowx,.rowx:focus-visible{opacity:1}
   </form>
 </div>
 
+<div class="sheet tall" id="catSheet" hidden role="dialog" aria-labelledby="catTitle">
+  <div class="sheet-head"><h3 id="catTitle">习惯分类</h3><button class="x" id="catClose" type="button">关闭</button></div>
+  <ul class="catlist" id="catList"></ul>
+  <form class="catnew" id="catForm">
+    <input id="catName" maxlength="12" placeholder="新分类，例如：健康" autocomplete="off" aria-label="新分类的名字" required>
+    <div class="swatches" id="catSw" role="radiogroup" aria-label="颜色"></div>
+    <button class="btn" type="submit">添加分类</button>
+  </form>
+  <p class="hint">删除分类后，里面的习惯会归到「生活习惯」。</p>
+</div>
+
+<style id="catStyle"></style>
 <div class="scrim" id="scrim" hidden></div>
 <div class="sheet" id="sheet" hidden role="dialog" aria-labelledby="sheetTitle">
   <h3 id="sheetTitle">添加事项</h3>
@@ -691,10 +720,32 @@ li:hover .rowx,.rowx:focus-visible{opacity:1}
 <script>
 const PERIODS=[{k:'am',name:'早晨',c:'var(--sun)'},{k:'day',name:'白天',c:'var(--accent)'},{k:'pm',name:'晚上',c:'var(--muted)'}];
 const PNAME={am:'早晨',day:'白天',pm:'晚上'};
-const CATS=[{k:'life',name:'生活习惯'},{k:'work',name:'工作'},{k:'research',name:'研究'},{k:'hobby',name:'兴趣'}];
-const CNAME=Object.fromEntries(CATS.map(c=>[c.k,c.name]));
+const BUILTIN_CATS=[{k:'life',name:'生活习惯'},{k:'work',name:'工作'},{k:'research',name:'研究'},{k:'hobby',name:'兴趣'}];
+// colours a new category can use (text colour, light background)
+const PALETTE={red:['#D44C47','#FDEBEC'],yellow:['#CB912F','#FBF3DB'],pink:['#C14C8A','#FAF1F5'],brown:['#9F6B53','#F4EEEE'],gray:['#787774','#F1F1EF'],
+  green:['#448361','#EDF3EC'],blue:['#337EA9','#E7F3F8'],purple:['#9065B0','#F6F3F9'],orange:['#D9730D','#FBECDD']};
+const PKEYS=Object.keys(PALETTE);
+let CATS=[...BUILTIN_CATS], CNAME=Object.fromEntries(CATS.map(c=>[c.k,c.name])), catSig='';
 const catOf=x=>CNAME[x&&x.cat]?x.cat:'life';
-for(const sel of document.querySelectorAll('.catsel'))for(const c of CATS)sel.append(new Option(c.name,c.k));
+const isCustom=k=>!BUILTIN_CATS.some(c=>c.k===k);
+// rebuild the category list, the colour rules and every category <select> when categories change
+function refreshCats(){
+  const sig=JSON.stringify(cats.map(c=>[c.id,c.name,c.color]));if(sig===catSig)return;catSig=sig;
+  CATS=[...BUILTIN_CATS,...cats.map(c=>({k:c.id,name:c.name,color:c.color}))];CNAME=Object.fromEntries(CATS.map(c=>[c.k,c.name]));
+  $('catStyle').textContent=cats.map(c=>{const [fg,bg]=PALETTE[c.color]||PALETTE.gray;return '.cat-'+c.id+'{--cc:'+fg+';--cbg:'+bg+'}'}).join('\n');
+  for(const sel of document.querySelectorAll('.catsel')){const v=sel.value;sel.textContent='';
+    for(const c of CATS)sel.append(new Option(c.name,c.k));sel.append(new Option('＋ 新建分类…','__new'));
+    sel.value=CNAME[v]?v:'life'}
+}
+function addCat(name,color){name=name.trim().slice(0,12);if(!name)return null;
+  const old=CATS.find(c=>c.name===name);if(old){toast('已经有「'+name+'」这个分类');return old.k}
+  const used=new Set(cats.map(c=>c.color));const c={id:'c'+uid(),name,color:color||PKEYS.find(k=>!used.has(k)&&!['green','blue','purple','orange'].includes(k))||PKEYS[cats.length%PKEYS.length],u:now()};
+  cats.push(c);save();refreshCats();render();toast('已添加分类「'+name+'」');return c.id}
+// picking "＋ 新建分类…" in any category menu asks for a name, then selects the new category
+document.addEventListener('focusin',e=>{if(e.target.classList&&e.target.classList.contains('catsel'))e.target.dataset.prev=e.target.value});
+document.addEventListener('change',e=>{const sel=e.target;if(!sel.classList||!sel.classList.contains('catsel')||sel.value!=='__new')return;
+  const name=prompt('新分类的名字（例如：健康、家庭、学习）','');const k=name?addCat(name):null;
+  sel.value=k||sel.dataset.prev||'life';sel.dataset.prev=sel.value});
 // starter templates (fixed ids so every device seeds the same ones; u:0 so any edit wins)
 const S=(id,name,rows)=>({id,name,u:0,items:rows.map(([start,dur,title,cat,when],i)=>({id:id+'-'+i,start,dur,title,cat,when:when||''}))});
 const SEED_PATTERNS=[
@@ -717,7 +768,7 @@ function normalize(){
 }
 const WD=['周日','周一','周二','周三','周四','周五','周六'];
 const $=id=>document.getElementById(id);
-let tasks=[]; let days={}; let library=[]; let gone={}; let patterns=[]; let seeded=false; let lastBackup=''; let editing=false; let libFilter='idle';
+let tasks=[]; let days={}; let library=[]; let gone={}; let patterns=[]; let cats=[]; let seeded=false; let lastBackup=''; let editing=false; let libFilter='idle';
 const now=()=>Date.now();
 
 const pad=n=>String(n).padStart(2,'0');
@@ -739,7 +790,7 @@ function stampDay(k){if(days[k])days[k].u=now()}
 const LS='routine.v1';
 let storageOk=true;
 function lsLoad(){try{return JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){storageOk=false;return {}}}
-function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({tasks,days,library,gone,patterns,seeded,lastBackup,v2:true}));storageOk=true}catch(e){storageOk=false;toast('无法保存：浏览器禁止了本地存储（无痕模式？）')}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({tasks,days,library,gone,patterns,cats,seeded,lastBackup,v2:true}));storageOk=true}catch(e){storageOk=false;toast('无法保存：浏览器禁止了本地存储（无痕模式？）')}}
 function save(){saveLocal();schedulePush()}
 
 /* merge two copies: every task / habit / day keeps the newest edit (u = edit time); deletions are remembered in `gone` */
@@ -749,11 +800,11 @@ function mergeData(a,b){
   const list=(x,y)=>{const m=new Map();for(const it of [...(x||[]),...(y||[])]){const o=m.get(it.id);if(!o||(it.u||0)>(o.u||0))m.set(it.id,it)}
     return [...m.values()].filter(it=>!(g[it.id]&&g[it.id]>=(it.u||0)))};
   const d={...(b.days||{})};for(const[k,v]of Object.entries(a.days||{}))if(!d[k]||(v.u||0)>=(d[k].u||0))d[k]=v;
-  return {tasks:list(a.tasks,b.tasks),library:list(a.library,b.library),patterns:list(a.patterns,b.patterns),days:d,gone:g};
+  return {tasks:list(a.tasks,b.tasks),library:list(a.library,b.library),patterns:list(a.patterns,b.patterns),cats:list(a.cats,b.cats),days:d,gone:g};
 }
 function canon(x){const by=(p,q)=>p.id<q.id?-1:1;const days={};for(const k of Object.keys(x.days||{}).sort())days[k]=x.days[k];
   const gone={};for(const k of Object.keys(x.gone||{}).sort())gone[k]=x.gone[k];
-  return JSON.stringify({tasks:[...(x.tasks||[])].sort(by),library:[...(x.library||[])].sort(by),patterns:[...(x.patterns||[])].sort(by),days,gone})}
+  return JSON.stringify({tasks:[...(x.tasks||[])].sort(by),library:[...(x.library||[])].sort(by),patterns:[...(x.patterns||[])].sort(by),cats:[...(x.cats||[])].sort(by),days,gone})}
 if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(()=>{})}
 
 /* ---------- logic ---------- */
@@ -809,6 +860,7 @@ $('datePick').addEventListener('click',e=>{try{e.target.showPicker()}catch(_){}}
 
 /* ---------- render: main page ---------- */
 function render(){
+  refreshCats();
   const t=todayKey(); if(cur>MAXK())cur=MAXK();
   const d=parse(cur), isToday=cur===t, ago=daysBetween(cur,t), fut=cur>t;
   $('weekday').textContent=d.getFullYear()+' 年 · '+WD[d.getDay()]+(isToday?' · 今天':ago===1?' · 昨天':ago===-1?' · 明天':ago===-2?' · 后天':ago<0?' · '+(-ago)+' 天后':' · '+ago+' 天前');
@@ -923,6 +975,8 @@ function renderLib(){
     const n=library.filter(h=>!c.k||catOf(h)===c.k).length;
     if(c.k){const d=document.createElement('i');d.className='catdot';b.append(d)}b.append(c.name+' '+n);
     b.setAttribute('aria-pressed',libCat===c.k?'true':'false');b.onclick=()=>{libCat=c.k;renderLib()};cb.append(b)}
+  const mc=document.createElement('button');mc.type='button';mc.className='chip addcat';mc.textContent='＋ 分类';mc.onclick=openCats;cb.append(mc);
+  if(libCat&&!CNAME[libCat])libCat='';
   const ul=$('libList');ul.textContent='';
   const show=libFilter==='idle'?idle:libFilter==='active'?active:[...idle,...active];
   if(!show.length){
@@ -953,6 +1007,38 @@ $('libForm').addEventListener('submit',e=>{e.preventDefault();const title=$('lTi
   if(inLib(title)){toast('习惯库里已经有了');return}
   toLib({title,period:$('lPeriod').value,when:$('lWhen').value.trim(),cat:$('lCat').value},$('lNote').value.trim());save();
   $('lTitle').value='';$('lNote').value='';$('lWhen').value='';libFilter='idle';render();toast('已存入习惯库')});
+
+/* ---------- category manager ---------- */
+let newColor='';
+function swatches(box,val,pick){box.textContent='';for(const k of PKEYS){const b=document.createElement('button');b.type='button';b.className='sw';b.style.background=PALETTE[k][0];
+  b.setAttribute('role','radio');b.setAttribute('aria-checked',k===val?'true':'false');b.setAttribute('aria-label',k);b.onclick=()=>pick(k);box.append(b)}}
+function renderCats(){
+  if($('catSheet').hidden)return;
+  const ul=$('catList');ul.textContent='';
+  for(const c of CATS){const li=document.createElement('li');li.className='cat-'+c.k;
+    const n=tasks.filter(x=>catOf(x)===c.k).length+library.filter(x=>catOf(x)===c.k).length;
+    const d=document.createElement('i');d.className='catdot big';li.append(d);
+    if(!isCustom(c.k)){const t=document.createElement('span');t.className='cname';t.textContent=c.name;const m=document.createElement('span');m.className='cmeta';m.textContent='默认 · '+n+' 个习惯';li.append(t,m)}
+    else{const C=cats.find(x=>x.id===c.k);
+      const inp=document.createElement('input');inp.className='cname';inp.value=C.name;inp.maxLength=12;inp.setAttribute('aria-label','分类名字');
+      inp.onchange=()=>{const v=inp.value.trim();if(!v||v===C.name){inp.value=C.name;return}C.name=v;C.u=now();save();render();renderCats();toast('已改名')};
+      const m=document.createElement('span');m.className='cmeta';m.textContent=n+' 个习惯';
+      d.title='换颜色';d.tabIndex=0;d.setAttribute('role','button');d.style.cursor='pointer';
+      d.onclick=()=>{C.color=PKEYS[(PKEYS.indexOf(C.color)+1)%PKEYS.length];C.u=now();save();render();renderCats()};
+      const del=document.createElement('button');del.type='button';del.className='del';del.textContent='删除';
+      del.onclick=()=>{if(del.dataset.arm!=='1'){del.dataset.arm='1';del.textContent='确认删除';setTimeout(()=>{if(del.isConnected){del.dataset.arm='';del.textContent='删除'}},3000);return}
+        cats=cats.filter(x=>x.id!==C.id);gone[C.id]=now();const t=now();
+        for(const x of [...tasks,...library])if(x.cat===C.id){x.cat='life';x.u=t}
+        for(const P of patterns)if(P.items.some(x=>x.cat===C.id)){for(const x of P.items)if(x.cat===C.id)x.cat='life';P.u=t}
+        if(libCat===C.id)libCat='';save();render();renderCats();toast('已删除分类「'+C.name+'」')};
+      li.append(inp,m,del)}
+    ul.append(li)}
+  if(!newColor||cats.some(c=>c.color===newColor)){const used=new Set(cats.map(c=>c.color));newColor=PKEYS.find(k=>!used.has(k)&&!['green','blue','purple','orange'].includes(k))||newColor||'red'}
+  swatches($('catSw'),newColor,k=>{newColor=k;renderCats()});
+}
+function openCats(){closeSheet();$('catSheet').hidden=false;$('scrim').hidden=false;newColor='';renderCats();$('catName').value=''}
+$('catClose').onclick=()=>closeSheet();
+$('catForm').addEventListener('submit',e=>{e.preventDefault();if(addCat($('catName').value,newColor)){$('catName').value='';newColor='';renderCats()}});
 
 /* ---------- routing between the two pages ---------- */
 let navigatedIn=false;
@@ -1361,7 +1447,7 @@ function openEdit(kind,id){const src=kind==='task'?tasks:library;const x=src.fin
   $('sheetTitle').textContent=kind==='task'?'修改事项':'修改习惯'}
 function openSheet(once){closeSheet();sheetMode(null);$('fOnce').checked=!!once;$('fOnceTxt').textContent='只在 '+dayName(cur)+' 做一次（不每天重复）';$('sheet').hidden=false;$('scrim').hidden=false;$('fTitle').value='';$('fWhen').value='';$('fCat').value='life';picked=null;renderChips();syncSaveBox();renderRef();
   const h=new Date().getHours();$('fPeriod').value=h<11?'am':h<18?'day':'pm';if(!library.length)setTimeout(()=>$('fTitle').focus(),50)}
-function closeSheet(){editT=null;$('sheet').hidden=true;$('bkSheet').hidden=true;$('syncSheet').hidden=true;$('blkSheet').hidden=true;$('scrim').hidden=true}
+function closeSheet(){editT=null;$('sheet').hidden=true;$('bkSheet').hidden=true;$('syncSheet').hidden=true;$('blkSheet').hidden=true;$('catSheet').hidden=true;$('scrim').hidden=true}
 $('addBtn').onclick=()=>openSheet(cur>todayKey());$('cancel').onclick=closeSheet;$('scrim').onclick=closeSheet;
 $('editBtn').onclick=()=>{editing=!editing;render()};
 $('form').addEventListener('submit',e=>{e.preventDefault();const title=$('fTitle').value.trim();if(!title)return;
@@ -1392,7 +1478,7 @@ function saveEdit(title){
   save();closeSheet();render();toast(twin?'已修改（Routine 和习惯库都更新了）':'已修改')}
 
 /* ---------- backup & restore ---------- */
-function snapshot(){return {app:'daily-routine',version:1,exportedAt:new Date().toISOString(),tasks,library,patterns,days}}
+function snapshot(){return {app:'daily-routine',version:1,exportedAt:new Date().toISOString(),tasks,library,patterns,cats,days}}
 function markBackedUp(){lastBackup=todayKey();save();render();updateBkInfo()}
 function updateBkInfo(){$('lastBk').textContent=lastBackup?('上次备份：'+lastBackup):'还没有备份过';$('bkText').value=JSON.stringify(snapshot())}
 function openBk(){closeSheet();$('bkSheet').hidden=false;$('scrim').hidden=false;updateBkInfo()}
@@ -1414,8 +1500,9 @@ function restore(text){
   const n=now();
   tasks=d.tasks.map(x=>({...x,u:n}));library=(Array.isArray(d.library)?d.library:[]).map(x=>({...x,u:n}));
   if(Array.isArray(d.patterns))patterns=d.patterns.map(x=>({...x,u:n}));
+  if(Array.isArray(d.cats))cats=d.cats.map(x=>({...x,u:n}));
   days={};for(const[k,v]of Object.entries(d.days&&typeof d.days==='object'?d.days:{}))days[k]={...v,u:n};
-  for(const x of [...tasks,...library,...patterns])delete gone[x.id];
+  for(const x of [...tasks,...library,...patterns,...cats])delete gone[x.id];
   migratePlans(false);
   lastBackup=todayKey();save();closeSheet();render();
   toast('已恢复：'+tasks.length+' 个事项，'+library.length+' 个收藏习惯');
@@ -1466,8 +1553,8 @@ async function syncNow(){
     try{
       const g=await gh('/gists/'+sync.gistId);
       const remote=await fetchGistData(g);
-      const merged=mergeData({tasks,library,patterns,days,gone},remote);
-      tasks=merged.tasks;library=merged.library;patterns=merged.patterns;days=merged.days;gone=merged.gone;
+      const merged=mergeData({tasks,library,patterns,cats,days,gone},remote);
+      tasks=merged.tasks;library=merged.library;patterns=merged.patterns;cats=merged.cats;days=merged.days;gone=merged.gone;
       normalize();saveLocal();render();
       if(canon(merged)!==canon(remote)){
         await gh('/gists/'+sync.gistId,{method:'PATCH',body:JSON.stringify({files:{[GIST_FILE]:{content:JSON.stringify({app:'daily-routine',version:2,...merged})}}})});
@@ -1486,7 +1573,7 @@ async function connect(token){
     const user=await gh('/user',{},token);
     let gist=null;
     for(let page=1;page<=5&&!gist;page++){const list=await gh('/gists?per_page=100&page='+page,{},token);gist=list.find(x=>x.description===GIST_DESC&&x.files&&x.files[GIST_FILE]);if(list.length<100)break}
-    if(!gist){gist=await gh('/gists',{method:'POST',body:JSON.stringify({description:GIST_DESC,public:false,files:{[GIST_FILE]:{content:JSON.stringify({app:'daily-routine',version:2,tasks,library,patterns,days,gone})}}})},token)}
+    if(!gist){gist=await gh('/gists',{method:'POST',body:JSON.stringify({description:GIST_DESC,public:false,files:{[GIST_FILE]:{content:JSON.stringify({app:'daily-routine',version:2,tasks,library,patterns,cats,days,gone})}}})},token)}
     sync={token,gistId:gist.id,login:user.login,last:0};saveSync();
     $('tokInput').value='';
     await syncNow();
@@ -1505,7 +1592,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()}
 setInterval(()=>{if(!document.hidden)syncNow()},120000);
 
 /* boot */
-const local=lsLoad();tasks=local.tasks||[];days=local.days||{};library=local.library||[];gone=local.gone||{};patterns=local.patterns||[];seeded=!!local.seeded;lastBackup=local.lastBackup||'';
+const local=lsLoad();tasks=local.tasks||[];days=local.days||{};library=local.library||[];gone=local.gone||{};patterns=local.patterns||[];cats=Array.isArray(local.cats)?local.cats:[];seeded=!!local.seeded;lastBackup=local.lastBackup||'';
 if(!seeded){for(const p of SEED_PATTERNS)if(!patterns.some(x=>x.id===p.id)&&!gone[p.id])patterns.push(JSON.parse(JSON.stringify(p)));seeded=true}
 migratePlans(!local.v2);normalize();saveLocal();
 route();

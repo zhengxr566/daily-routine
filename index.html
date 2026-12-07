@@ -410,18 +410,31 @@ li+li::before{left:48px}
 .ptabs::-webkit-scrollbar{display:none}
 .ptabs button{flex:none;white-space:nowrap}
 .ptabs .add{color:var(--accent)}
-#tplPage .card{box-shadow:none;border:1px solid var(--line);border-radius:var(--r-md);padding:16px 18px}
-#tplPage .pname input{font:700 17px var(--f-body);border-bottom:1px solid transparent;padding:2px 0}
+#tplPage #pCard{display:flex;flex-direction:column;gap:10px}
+#tplPage .calbar .pname{flex:1;min-width:0}
+#tplPage .pname input{font:700 17px var(--f-body);letter-spacing:-.01em;border-bottom:1px solid transparent;padding:2px 0}
 #tplPage .pname input:hover{border-bottom-color:var(--line-2)}
 #tplPage .pname input:focus{border-bottom-color:var(--accent)}
-#tplPage .addrow .tag{background:none!important;border:0;padding:2px 0;margin-right:10px;color:var(--muted)!important;font-weight:500}
-#tplPage .calwrap{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
-#tplPage .hl span{font:500 11px var(--f-num)}
-#tplPage .hl.half{opacity:.45}
-#tplPage .blk{border-radius:4px;border-top:0;box-shadow:none;border-left-width:3px}
-#tplPage .blk:hover{box-shadow:0 0 0 1px var(--cc) inset}
-#tplPage .blk.lift{box-shadow:0 8px 20px -8px rgba(0,0,0,.3)}
-#tplPage .blk .bt{font-weight:500}
+#tplPage .calbar .tbtn{color:var(--accent);white-space:nowrap}
+.plegend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--muted)}
+.plegend b{font-weight:500;color:var(--fg);margin-left:4px;font-variant-numeric:tabular-nums}
+#tplPage .calwrap{margin-top:2px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0 6px}
+#tplPage .hl{border-top-color:var(--line)}
+#tplPage .hl span{font:500 11px var(--f-num);color:var(--muted);background:#fff}
+#tplPage .hl.half{opacity:.5}
+/* blocks look like the week board's cards: white, hairline shadow, colour bar on the left */
+#tplPage .blk{background:#fff;border:0;border-left:3px solid var(--cc);border-radius:4px;box-shadow:var(--sh-card);padding:4px 8px 8px 8px}
+#tplPage .blk:hover{box-shadow:0 0 0 1px rgba(15,15,15,.12),0 3px 8px rgba(15,15,15,.12)}
+#tplPage .blk.lift{box-shadow:0 10px 24px -6px rgba(15,15,15,.3);z-index:5}
+#tplPage .blk .bt{font-weight:500;font-size:13px}
+#tplPage .blk .ok{color:var(--muted);font-weight:500;top:3px}
+#tplPage .blk.short{display:flex;align-items:center;gap:8px;padding-top:0;padding-bottom:0}
+#tplPage .blk.short .bt{white-space:nowrap;flex:none;max-width:60%;padding-right:0}
+#tplPage .blk.short .bm{flex:1;min-width:0}
+#tplPage .blk.short .rh,#tplPage .blk.tiny .rh{height:8px}
+#tplPage .blk .rh::after{width:18px;height:2px;background:rgba(55,53,47,.3);opacity:0;transition:opacity .15s}
+#tplPage .blk:hover .rh::after,#tplPage .blk.lift .rh::after{opacity:1}
+@media (hover:none){#tplPage .blk .rh::after{opacity:.6}}
 #tplPage .pacts .btn{flex:none;min-width:0}
 #tplPage .note .del{font-size:13px}
 /* board mode: the page stays put, only the calendar box scrolls */
@@ -620,9 +633,9 @@ li:hover .rowx,.rowx:focus-visible{opacity:1}
   <div class="topbar"><button class="back" id="tplBack" type="button">‹ 返回</button><h1>Routine 模板</h1></div>
   <p class="hint">像日历一样按小时排好的一天，可以有好几套。点空白处添加；<b>按住</b>事项拖动可以换位置，拖底部的小横条可以拉长或缩短；轻点事项可以修改。</p>
   <div class="vtabs ptabs" id="pChips" role="tablist" aria-label="选择模板"></div>
-  <div class="card" id="pCard">
-    <label class="pname"><input id="pName" maxlength="20" aria-label="模板名称"><span id="pCount"></span></label>
-    <div class="addrow"><div class="catbar" id="pLegend"></div><button class="mini" id="pAdd" type="button">＋ 添加</button></div>
+  <div id="pCard">
+    <div class="calbar"><label class="pname"><input id="pName" maxlength="20" aria-label="模板名称"><span id="pCount"></span></label><button class="tbtn" id="pAdd" type="button">＋ 添加</button></div>
+    <div class="plegend" id="pLegend"></div>
     <div class="calwrap"><div class="cal" id="cal" aria-label="模板时间表，点空白处添加"></div></div>
   </div>
   <div class="pacts">
@@ -1119,8 +1132,8 @@ function renderTpl(){
   $('pCount').textContent=P.items.length+' 项';
   const lg=$('pLegend');lg.textContent='';
   for(const c of CATS){const n=P.items.filter(x=>catOf(x)===c.k).reduce((s,x)=>s+x.dur,0);if(!n)continue;
-    const sp=document.createElement('span');sp.className='tag cat-'+c.k;sp.style.background='var(--cbg)';sp.style.color='var(--fg)';
-    const d=document.createElement('i');d.className='catdot';sp.append(d,c.name+' '+(n%60?(n/60).toFixed(1):n/60)+'h');lg.append(sp)}
+    const sp=document.createElement('span');sp.className='cat-'+c.k;
+    const d=document.createElement('i');d.className='catdot';const hb=document.createElement('b');hb.textContent=(n%60?(n/60).toFixed(1):n/60)+'h';sp.append(d,c.name,hb);lg.append(sp)}
   // grid
   const cal=$('cal');cal.textContent='';cal.style.height=(D1-D0)*HH+'px';
   for(let h=D0;h<D1;h++){
@@ -1133,7 +1146,7 @@ function renderTpl(){
     const el=document.createElement('div');el.className='blk cat-'+catOf(x);el.dataset.id=x.id;
     el.style.top=((s-D0*60)/60*HH)+'px';el.style.height=Math.max(14,x.dur/60*HH-2)+'px';
     el.style.left='calc('+(L.col/L.n*100)+'% + 2px)';el.style.width='calc('+(100/L.n)+'% - 4px)';
-    if(x.dur<=20)el.classList.add('tiny');
+    if(x.dur<=20)el.classList.add('tiny');else if(x.dur<=30)el.classList.add('short');
     el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label',x.start+' 开始，'+x.dur+' 分钟，'+x.title+'。轻点修改');
     const bt=document.createElement('span');bt.className='bt';bt.textContent=x.title;
     const bm=document.createElement('span');bm.className='bm';bm.textContent=x.start+'–'+fromMin(s+x.dur)+(x.when?' · '+x.when:'');

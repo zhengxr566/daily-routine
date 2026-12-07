@@ -512,7 +512,6 @@ li:hover .rowx,.rowx:focus-visible{opacity:1}
   #weekPage{max-width:1200px;padding-top:28px}
   .boardwrap{overflow:visible;margin-inline:0;padding-inline:0}
   .board{grid-template-columns:repeat(7,minmax(0,1fr));min-width:0}
-  .bcol{min-height:170px}
   .bdow{position:sticky;top:calc(env(safe-area-inset-top,0px) + 56px);z-index:4;background:#fff}
   /* sidebar */
   .bar-bottom,.bar-bottom[hidden]{display:flex!important;left:0;top:0;bottom:0;transform:none;width:240px;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:2px;padding:28px 16px;border-radius:0;border:0;border-right:1px solid var(--line);background:#FBFBFB;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
@@ -564,6 +563,34 @@ li:hover .rowx,.rowx:focus-visible{opacity:1}
   #wBoardBox .brow{font-size:14px;padding:4px 0}
   #wBoardBox .bcol>.bpick{grid-column:auto;left:70px;right:auto;width:calc(100% - 78px);max-width:320px;min-width:0}
   #wBoardBox .bwin{position:static;max-width:none}
+}
+/* ---- denser calendar ---- */
+.bdow{padding:3px 0;font-size:11.5px}
+.bcol{min-height:92px;padding:3px 4px 6px;gap:3px}
+.bweek{padding:8px 8px 5px}
+.bweek b{font-size:13px}
+.bmore{padding:6px;font-size:12.5px}
+.bnum{min-width:22px;height:22px;border-radius:11px;font-size:13px;padding:0 5px}
+.bcard{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:0;padding:5px 7px 4px}
+.btitle{font-size:12.5px}
+.bprog{margin:0;font-size:11px;gap:5px}
+.bprog .pbar{width:32px;height:3px}
+.bcard .brow{flex-basis:100%}
+.bcard .btitle+.bprog+.brow{margin-top:2px}
+.brow{font-size:12.5px;line-height:1.3;padding:1.5px 0;gap:6px}
+.brow input{width:14px;height:14px}
+.bcol>.badd{position:absolute;top:3px;left:3px;font-size:12px;padding:3px 6px}
+@media (min-width:1000px){.bcol{min-height:104px}}
+@container (max-width:880px){
+  #wBoardBox .bcol{grid-template-columns:62px minmax(0,1fr);column-gap:8px;padding:4px 8px 4px 4px}
+  #wBoardBox .bhead{flex-direction:row;justify-content:flex-end;align-items:center;gap:4px;padding-top:1px;width:100%}
+  #wBoardBox .bwd{font-size:12px}
+  #wBoardBox .bcol>.badd{position:static;padding:3px 6px}
+  #wBoardBox .bcol.empty-col .badd{padding-top:3px}
+  #wBoardBox .bcol>.bcard+.badd{margin-top:2px}
+  #wBoardBox .bcard{padding:5px 10px 4px}
+  #wBoardBox .brow{font-size:13.5px;padding:2px 0}
+  #wBoardBox .bcol>.bpick{left:70px;width:calc(100% - 78px)}
 }
 @media (max-width:360px){.pick h1{font-size:26px}.dial{width:78px;height:78px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

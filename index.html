@@ -20,8 +20,8 @@
   --bg:#FBFAF7; --bg-glow:#FBFAF7; --surface:#FFFFFF; --surface-2:#F3F1EC; --fg:#1F2421; --muted:#706F69; --line:rgba(38,40,36,.08); --line-2:rgba(38,40,36,.18);
   --accent:#24594B; --accent-2:#4B8A76; --accent-soft:rgba(36,89,75,.09); --on-accent:#FFFFFF; --today:#A9573F;
   --sun:#B59A6A; --dusk:#8A8F98; --done:#96958D; --danger:#A8423A; --warn-soft:#F9F0DD; --warn:#7C5C1C;
-  --c-life:#5E8273; --c-work:#64798C; --c-research:#84788C; --c-hobby:#A48C62;
-  --c-life-bg:#EFF3F0; --c-work-bg:#EFF2F4; --c-research-bg:#F2F0F3; --c-hobby-bg:#F5F2EB;
+  --c-life:#528770; --c-work:#5A7EA1; --c-research:#886F98; --c-hobby:#91754B;
+  --c-life-bg:#EEF7F2; --c-work-bg:#EFF5FB; --c-research-bg:#F7F2FA; --c-hobby-bg:#F8F3EC;
   --h0:#EDEBE5; --h1:#DCE9E0; --h2:#A8CBB9; --h3:#5C9581; --h4:#24594B;
   --sh-1:0 0 0 1px rgba(15,15,15,.08);
   --sh-card:0 0 0 1px rgba(15,15,15,.08),0 2px 4px rgba(15,15,15,.08);
@@ -421,7 +421,7 @@ li+li::before{left:48px}
 #tplPage .hl span{font:500 11px var(--f-num);color:var(--muted);background:var(--bg)}
 #tplPage .hl.half{opacity:.5}
 /* blocks look like the week board's cards: white, hairline shadow, colour bar on the left */
-#tplPage .blk{background:#fff;border:0;border-left:3px solid var(--cc);border-radius:4px;box-shadow:var(--sh-card);padding:4px 8px 8px 8px}
+#tplPage .blk{background:var(--cbg);border:0;border-left:3px solid var(--cc);border-radius:4px;box-shadow:var(--sh-card);padding:4px 8px 8px 8px}
 #tplPage .blk:hover{box-shadow:0 0 0 1px rgba(15,15,15,.12),0 3px 8px rgba(15,15,15,.12)}
 #tplPage .blk.lift{box-shadow:0 10px 24px -6px rgba(15,15,15,.3);z-index:5}
 #tplPage .blk .bt{font-weight:500;font-size:13px}
@@ -907,7 +907,7 @@ tr.drag .gd{color:var(--accent);font-weight:600}
   #wBoardBox .bcol.ew>.bpick{left:8px;right:auto;width:calc(100% - 16px);text-align:left}
 }
 @media (max-width:999px){.inl{font-size:16px}}
-.gcol{display:flex;flex-direction:column;gap:7px;font-size:13px;color:var(--muted)}.gcol .sw{width:24px;height:24px}.swatches .sw[aria-pressed="true"]{outline:2px solid var(--fg);outline-offset:1px}
+.gcol{grid-column:1/-1;display:flex;flex-direction:column;gap:7px;font-size:13px;color:var(--muted)}.gcol .sw{width:24px;height:24px}.swatches .sw[aria-pressed="true"]{outline:2px solid var(--fg);outline-offset:1px}
 #goalPage .topbar{border-radius:0;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
 @media (hover:none){.gt .gb .gl:not(.v){padding:0 8px}.gt .gb.small .gl:not(.v){padding:0 4px}.gb.small .gh.l::after{left:1px}.gb.small .gh.r::after{right:1px}.gb.small .gh::after{opacity:.35}}
 .birth{display:block;margin:1px auto 0;border:0;background:none;padding:1px 6px;font:400 11px/1.4 var(--f-body);color:var(--muted);cursor:pointer;border-radius:4px}.birth:hover{background:rgba(38,40,36,.06);color:var(--fg)}
@@ -1221,8 +1221,7 @@ const PERIODS=[{k:'am',name:'早晨',c:'var(--sun)'},{k:'day',name:'白天',c:'v
 const PNAME={am:'早晨',day:'白天',pm:'晚上'};
 const BUILTIN_CATS=[{k:'life',name:'生活习惯'},{k:'work',name:'工作'},{k:'research',name:'研究'},{k:'hobby',name:'兴趣'}];
 // colours a new category can use (text colour, light background)
-const PALETTE={red:['#A0675E','#F5EEEC'],yellow:['#978A55','#F4F2E8'],pink:['#987083','#F4EFF1'],brown:['#86705F','#F2EFEB'],gray:['#7D7C76','#F0EFEB'],
-  green:['#5E8273','#EFF3F0'],blue:['#64798C','#EFF2F4'],purple:['#84788C','#F2F0F3'],orange:['#A48C62','#F5F2EB']};
+const PALETTE={red:['#9F6A6B','#FCF1F1'],yellow:['#847B4B','#F6F4EC'],pink:['#986A84','#FAF1F6'],brown:['#9C6E57','#FBF2EE'],gray:['#7B7A75','#F2F2EF'],green:['#528770','#EEF7F2'],blue:['#5A7EA1','#EFF5FB'],purple:['#886F98','#F7F2FA'],orange:['#91754B','#F8F3EC']};
 const PKEYS=Object.keys(PALETTE);
 let CATS=[...BUILTIN_CATS], CNAME=Object.fromEntries(CATS.map(c=>[c.k,c.name])), catSig='';
 const catOf=x=>CNAME[x&&x.cat]?x.cat:'life';
@@ -1579,10 +1578,11 @@ function setPlanText(g,w,v){const p={...(g.plan||{})};if(v&&v.t)p[w]=v;else dele
 const elm=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
 // place in the list: when it was added, unless it was moved by hand
 const gOrd=g=>typeof g.o==='number'?g.o:g.at||0;
-// a goal's colour: its own, or else the one of the goal above it, or else green. Life goals get the least used one
-const GCOL={pine:'#33604F',slate:'#54697B',bronze:'#85714F',mauve:'#75687C'},GKEYS=Object.keys(GCOL);
-function gColors(){const top=goals.filter(g=>g.level==='life'),n={};for(const g of top)if(GCOL[g.hue])n[g.hue]=(n[g.hue]||0)+1;
-  for(const g of top.filter(g=>!GCOL[g.hue]).sort((a,b)=>(a.at||0)-(b.at||0)||(a.id<b.id?-1:1))){g.hue=GKEYS.reduce((x,k)=>(n[k]||0)<(n[x]||0)?k:x);n[g.hue]=(n[g.hue]||0)+1}}
+// a goal's colour: its own, or else the one of the goal above it, or else green. Life goals and the goals right below them get the least used one
+// ten hues at one lightness and one strength, so they read as a set
+const GCOL={pine:'#4F7D69',slate:'#557593',bronze:'#826F48',mauve:'#7B688D',teal:'#447C84',rosewood:'#916364',olive:'#697851',indigo:'#696E95',clay:'#8F6752',plum:'#8B647A'},GKEYS=Object.keys(GCOL);
+function gColors(){const top=goals.filter(g=>{const p=goalOf(g.parent);return !p||p.level==='life'}),n={};for(const g of top)if(GCOL[g.hue])n[g.hue]=(n[g.hue]||0)+1;
+  for(const g of top.filter(g=>!GCOL[g.hue]).sort((a,b)=>(a.level==='life'?0:1)-(b.level==='life'?0:1)||(a.at||0)-(b.at||0)||(a.id<b.id?-1:1))){g.hue=GKEYS.reduce((x,k)=>(n[k]||0)<(n[x]||0)?k:x);n[g.hue]=(n[g.hue]||0)+1}}
 const gCol=g=>{for(let x=g,i=0;x&&i<6;x=goalOf(x.parent),i++)if(GCOL[x.hue])return GCOL[x.hue];return GCOL.pine};
 function renderGoals(){
   if(gEdit&&gEdit.el.isConnected)return;
@@ -1885,8 +1885,8 @@ function renderWeekPlans(){
 const gDelReset=()=>{const b=$('gDel');b.dataset.arm='';b.textContent='删除'};
 let gLevelNow='life',gPick='',gPicked=false; // gPick: the colour chosen in the sheet, '' = like the goal above
 function gSwatches(){const par=gLevelNow!=='life'&&goalOf($('gParent').value),box=$('gSw');box.textContent='';
-  $('gSwL').textContent='颜色'+(gPick?'':par?'（跟随上级，点一个单独指定）':gLevelNow==='life'?'（自动）':'（默认绿色）');
-  for(const k of GKEYS){const b=elm('button','sw');b.type='button';b.style.background=GCOL[k];b.setAttribute('aria-pressed',k===gPick?'true':'false');b.setAttribute('aria-label',{pine:'松绿',slate:'灰蓝',bronze:'古铜',mauve:'灰紫'}[k]);b.title=b.getAttribute('aria-label');
+  $('gSwL').textContent='颜色'+(gPick?'':par&&par.level!=='life'?'（跟随上级，点一个单独指定）':'（自动）');
+  for(const k of GKEYS){const b=elm('button','sw');b.type='button';b.style.background=GCOL[k];b.setAttribute('aria-pressed',k===gPick?'true':'false');b.setAttribute('aria-label',{pine:'松绿',slate:'灰蓝',bronze:'古铜',mauve:'灰紫',rosewood:'豆沙',teal:'黛青',clay:'陶土',indigo:'靛灰',olive:'橄榄',plum:'梅子'}[k]);b.title=b.getAttribute('aria-label');
     b.onclick=()=>{gPick=gPick===k?'':k;gPicked=true;gSwatches();$('gSw').children[GKEYS.indexOf(k)].focus()};box.append(b)}}
 // any goal of a higher level can be the parent, shown with its path
 function gFillParents(level,val){const sel=$('gParent');sel.textContent='';sel.append(new Option('不指定',''));

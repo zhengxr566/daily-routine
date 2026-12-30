@@ -913,6 +913,15 @@ tr.drag .gd{color:var(--accent);font-weight:600}
 .birth{display:block;margin:1px auto 0;border:0;background:none;padding:1px 6px;font:400 11px/1.4 var(--f-body);color:var(--muted);cursor:pointer;border-radius:4px}.birth:hover{background:rgba(38,40,36,.06);color:var(--fg)}
 .birth.ask{color:var(--accent);font-weight:500}
 .gt .birthin{display:block;width:76px;margin:2px auto 0;padding:1px 4px;text-align:center;font-weight:500}
+/* below the desktop layout every page uses the whole width */
+@media (max-width:999px){.wrap{max-width:none;width:100%}}
+@media (min-width:600px) and (max-width:999px){.wrap{padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}}
+@media (min-width:760px) and (max-width:999px){
+  #mainPage{display:grid;grid-template-columns:300px minmax(0,1fr);column-gap:28px;row-gap:12px;align-items:start;grid-template-rows:repeat(11,auto) 1fr}
+  #mainPage>*{grid-column:1;min-width:0}
+  #mainPage>#dayCol{grid-column:2;grid-row:1/span 12}
+  .months{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
 /* two lines per goal: the plan above, week by week below */
 #goalPage:not(.fit) .gt:not(.yr) td.w{height:25px}#goalPage:not(.fit) .gt:not(.yr) tr.two td.w{height:35px}
 .gt tr.l2 td.w{border-top:1px dashed var(--line)}
@@ -938,8 +947,7 @@ tr.drag .gd{color:var(--accent);font-weight:600}
 .topbar .fold{border:0;background:none;padding:0;font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;display:flex;align-items:center;gap:6px;border-radius:4px;white-space:nowrap}
 .topbar .fold::after{content:"";width:6px;height:6px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);margin-left:4px;transition:transform .2s var(--ease)}
 .topbar .fold[aria-expanded="true"]::after{transform:translateY(-2px) rotate(45deg)}
-#goalPage .topbar h1{flex:none}
-#gHint{margin:0;flex:1;min-width:0;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#goalPage .topbar h1{flex:1;min-width:0}#goalPage .topbar .fold{width:max-content}
 .yline{display:flex;align-items:center;justify-content:space-between;gap:4px 16px;flex-wrap:wrap}.yline .legend{margin-left:auto}
 .whead{top:calc(env(safe-area-inset-top,0px) + 41px)}
 @media (max-width:999px){
@@ -949,8 +957,7 @@ tr.drag .gd{color:var(--accent);font-weight:600}
   .topbar .yearbar select{max-width:42%}
 }
 #goalPage .topbar button{white-space:nowrap;flex:none}
-@media (max-width:480px){#gHint{font-size:0}}
-@media (max-width:372px){#goalPage .topbar{flex-wrap:wrap}#gHint{display:none}#goalPage .topbar h1{flex:1 0 100%}}
+@media (max-width:372px){#goalPage .topbar{flex-wrap:wrap}#goalPage .topbar h1{flex:1 0 100%}}
 @media (min-width:1000px) and (max-width:1120px){#weekPage .topbar .wstats{flex-wrap:nowrap}#weekPage .wstats span:last-child{display:none}}
 @media (min-width:1000px){
   .bdow{top:calc(env(safe-area-inset-top,0px) + 41px)}
@@ -1062,7 +1069,7 @@ tr.drag .gd{color:var(--accent);font-weight:600}
 
 <!-- ============ page: goals (life / year / month / week) ============ -->
 <main class="wrap" id="goalPage" hidden>
-  <div class="topbar"><button class="back" id="goalBack" type="button">‹ 返回</button><h1><span class="sr">目标：</span><button class="fold" id="gLife" type="button">人生目标</button></h1><p id="gHint"></p><button class="mini ghost" id="gMore10" type="button">＋ 10 年</button><div class="seg" id="gTabs"><button type="button" data-v="wide">展开</button><button type="button" data-v="fit">全年</button></div><button class="ylink" id="gToday" type="button" style="margin:0">本周</button></div>
+  <div class="topbar"><button class="back" id="goalBack" type="button">‹ 返回</button><h1><span class="sr">目标：</span><button class="fold" id="gLife" type="button">人生目标</button></h1><button class="mini ghost" id="gMore10" type="button">＋ 10 年</button><div class="seg" id="gTabs"><button type="button" data-v="wide">展开</button><button type="button" data-v="fit">全年</button></div><button class="ylink" id="gToday" type="button" style="margin:0">本周</button></div>
   <div id="gTables"></div>
   <p class="note">人生目标按年份排，下面每个年度一张表按周排。点文本框或空着的周直接写，回车保存，Tab 到下一格；拖文本框移位，拖两端改长短；上下拖目标名字调整顺序（手机上先按住再拖）。「展开」时每个目标有两行：上面一行写阶段，下面一行写每周具体做什么。「⋯」里可以设日期、上级目标和删除。</p>
 </main>
@@ -1597,7 +1604,7 @@ function renderGoals(){
   const lives=goals.filter(g=>g.level==='life').sort((a,b)=>(a.done?1:0)-(b.done?1:0)||gOrd(a)-gOrd(b));
   const L=el('section','gyear'),LY=lifeYears(),ty=String(new Date().getFullYear());L.dataset.y='life';
   const lOpen=gOpen.life!==false;$('gLife').setAttribute('aria-expanded',lOpen?'true':'false');$('gLife').title=lOpen?'收起':'展开';$('gMore10').hidden=!lOpen;
-  $('gHint').textContent=lives.length?'哪一年到哪一年做什么':'想用一生去做的事，安排从哪一年到哪一年做什么';if(lOpen)box.append(L);
+  if(lOpen)box.append(L);
   const cells4=(tr,g,cols,cls,tip,y)=>{const m={};for(const w of cols){const c=el('td','w'+cls(w)),x=btn('wp','＋',()=>{if(now()-gDragged>250)editPlan(g.id,w,y)});c.dataset.g=g.id;c.dataset.w=w;x.tabIndex=-1;x.title=tip(w)+'，点一下写计划';x.setAttribute('aria-label',g.title+'，'+x.title);c.append(x);m[w]=c;tr.append(c)}return m};
   if(lOpen){const wrap=el('div','gwrap'),T=el('table','gt yr');wrap.dataset.y='life';T.style.setProperty('--n',LY.length);
     const cg=el('colgroup');cg.append(el('col','c1'));for(let i=0;i<LY.length;i++)cg.append(el('col'));T.append(cg);

@@ -910,6 +910,9 @@ tr.drag .gd{color:var(--accent);font-weight:600}
 .gcol{display:flex;flex-direction:column;gap:7px;font-size:13px;color:var(--muted)}.gcol .sw{width:24px;height:24px}.swatches .sw[aria-pressed="true"]{outline:2px solid var(--fg);outline-offset:1px}
 #goalPage .topbar{border-radius:0;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
 @media (hover:none){.gt .gb .gl:not(.v){padding:0 8px}.gt .gb.small .gl:not(.v){padding:0 4px}.gb.small .gh.l::after{left:1px}.gb.small .gh.r::after{right:1px}.gb.small .gh::after{opacity:.35}}
+.birth{display:block;margin:1px auto 0;border:0;background:none;padding:1px 6px;font:400 11px/1.4 var(--f-body);color:var(--muted);cursor:pointer;border-radius:4px}.birth:hover{background:rgba(38,40,36,.06);color:var(--fg)}
+.birth.ask{color:var(--accent);font-weight:500}
+.gt .birthin{display:block;width:76px;margin:2px auto 0;padding:1px 4px;text-align:center;font-weight:500}
 /* two lines per goal: the plan above, week by week below */
 #goalPage:not(.fit) .gt:not(.yr) td.w{height:25px}#goalPage:not(.fit) .gt:not(.yr) tr.two td.w{height:35px}
 .gt tr.l2 td.w{border-top:1px dashed var(--line)}
@@ -1257,7 +1260,7 @@ function normalize(){
 }
 const WD=['周日','周一','周二','周三','周四','周五','周六'];
 const $=id=>document.getElementById(id);
-let tasks=[]; let days={}; let library=[]; let gone={}; let patterns=[]; let cats=[]; let goals=[]; let seeded=false; let lastBackup=''; let editing=false; let libFilter='idle';
+let tasks=[]; let days={}; let library=[]; let gone={}; let patterns=[]; let cats=[]; let goals=[]; let me={}; let seeded=false; let lastBackup=''; let editing=false; let libFilter='idle';
 const now=()=>Date.now();
 
 const pad=n=>String(n).padStart(2,'0');
@@ -1279,7 +1282,7 @@ function stampDay(k){if(days[k])days[k].u=now()}
 const LS='routine.v1';
 let storageOk=true;
 function lsLoad(){try{return JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){storageOk=false;return {}}}
-function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({tasks,days,library,gone,patterns,cats,goals,seeded,lastBackup,v2:true}));storageOk=true}catch(e){storageOk=false;toast('无法保存：浏览器禁止了本地存储（无痕模式？）')}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({tasks,days,library,gone,patterns,cats,goals,me,seeded,lastBackup,v2:true}));storageOk=true}catch(e){storageOk=false;toast('无法保存：浏览器禁止了本地存储（无痕模式？）')}}
 function save(){saveLocal();schedulePush()}
 
 /* merge two copies: every task / habit / day keeps the newest edit (u = edit time); deletions are remembered in `gone` */
@@ -1289,11 +1292,11 @@ function mergeData(a,b){
   const list=(x,y)=>{const m=new Map();for(const it of [...(x||[]),...(y||[])]){const o=m.get(it.id);if(!o||(it.u||0)>(o.u||0))m.set(it.id,it)}
     return [...m.values()].filter(it=>!(g[it.id]&&g[it.id]>=(it.u||0)))};
   const d={...(b.days||{})};for(const[k,v]of Object.entries(a.days||{}))if(!d[k]||(v.u||0)>=(d[k].u||0))d[k]=v;
-  return {tasks:list(a.tasks,b.tasks),library:list(a.library,b.library),patterns:list(a.patterns,b.patterns),cats:list(a.cats,b.cats),goals:list(a.goals,b.goals),days:d,gone:g};
+  return {tasks:list(a.tasks,b.tasks),library:list(a.library,b.library),patterns:list(a.patterns,b.patterns),cats:list(a.cats,b.cats),goals:list(a.goals,b.goals),days:d,gone:g,me:((b.me&&b.me.u)||0)>((a.me&&a.me.u)||0)?b.me:a.me||{}};
 }
 function canon(x){const by=(p,q)=>p.id<q.id?-1:1;const days={};for(const k of Object.keys(x.days||{}).sort())days[k]=x.days[k];
   const gone={};for(const k of Object.keys(x.gone||{}).sort())gone[k]=x.gone[k];
-  return JSON.stringify({tasks:[...(x.tasks||[])].sort(by),library:[...(x.library||[])].sort(by),patterns:[...(x.patterns||[])].sort(by),cats:[...(x.cats||[])].sort(by),goals:[...(x.goals||[])].sort(by),days,gone})}
+  return JSON.stringify({tasks:[...(x.tasks||[])].sort(by),library:[...(x.library||[])].sort(by),patterns:[...(x.patterns||[])].sort(by),cats:[...(x.cats||[])].sort(by),goals:[...(x.goals||[])].sort(by),days,gone,...(x.me&&x.me.u?{me:[x.me.birth||0,x.me.u]}:{})})}
 if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(()=>{})}
 
 /* ---------- logic ---------- */
@@ -1598,9 +1601,9 @@ function renderGoals(){
   const cells4=(tr,g,cols,cls,tip,y)=>{const m={};for(const w of cols){const c=el('td','w'+cls(w)),x=btn('wp','＋',()=>{if(now()-gDragged>250)editPlan(g.id,w,y)});c.dataset.g=g.id;c.dataset.w=w;x.tabIndex=-1;x.title=tip(w)+'，点一下写计划';x.setAttribute('aria-label',g.title+'，'+x.title);c.append(x);m[w]=c;tr.append(c)}return m};
   if(lOpen){const wrap=el('div','gwrap'),T=el('table','gt yr');wrap.dataset.y='life';T.style.setProperty('--n',LY.length);
     const cg=el('colgroup');cg.append(el('col','c1'));for(let i=0;i<LY.length;i++)cg.append(el('col'));T.append(cg);
-    const H=el('thead'),r1=el('tr'),r2=el('tr'),h1=el('th','h1 stick','人生目标');h1.rowSpan=2;r1.append(h1);let last='',cell=null;
+    const H=el('thead'),r1=el('tr'),r2=el('tr'),h1=el('th','h1 stick','人生目标');h1.rowSpan=2;{const b=btn('birth'+(me.birth?'':' ask'),me.birth?me.birth+' 年生':'填出生年份',()=>editBirth());b.title='用来显示每一年的年龄，点一下修改';h1.append(b)}r1.append(h1);let last='',cell=null;
     for(const y of LY){const d=y.slice(0,3),c='m'+(+d%2);if(d!==last){cell=el('th','mo '+c);cell.colSpan=1;cell.append(el('span','',d+'0 年代'));r1.append(cell);last=d}else cell.colSpan++;
-      const s=el('th','sub '+c+(y===ty?' now':''),y);s.append(el('small','',y===ty?'今年':y>ty?(y-ty)+' 年后':(ty-y)+' 年前'));r2.append(s)}
+      const s=el('th','sub '+c+(y===ty?' now':''),y);s.append(el('small','',!me.birth?'– 岁':y<me.birth?'':(y-me.birth)+' 岁'));r2.append(s)}
     H.append(r1,r2);T.append(H);const Y=el('tbody');
     for(const g of lives){const tr=el('tr',g.done?'is-done':''),td=el('td','stick'),nm=el('div','gname'),o=btn('gopen','',()=>editTitle(g.id,'life')),gt=el('div','gtx'),mine=subs.filter(x=>gRoot(x)===g),sm=el('small'),_=Object.assign(tr.dataset,{id:g.id,up:g.done?'done':'',d:0}),_c=tr.style.setProperty('--gc',gCol(g)),K=Object.keys(g.plan||{}).sort();
       o.append(el('span','',g.title));o.dataset.title=g.id;if(g.note)o.title=g.note;
@@ -1712,6 +1715,10 @@ function editField(f,{commit,key,el}){
 function editInline(node,value,commit,max){const f=elm('input','inl');f.value=value;f.maxLength=max||60;f.setAttribute('aria-label','修改文字');node.replaceWith(f);editField(f,{commit})}
 const retitle=g=>v=>{if(!v||v===g.title)return '';g.title=v;g.u=now();return '已改名'};
 function editTitle(id,y){if(gEdit)gEdit.end(true,true);renderGoals();const g=goalOf(id),n=document.querySelector('.gyear[data-y="'+y+'"] [data-title="'+id+'"]');if(g&&n)editInline(n,g.title,retitle(g))}
+// the birth year behind the ages in the life table; typed in the table's corner
+function editBirth(){if(gEdit)gEdit.end(true,true);renderGoals();const b=document.querySelector('.birth');if(!b)return;const f=elm('input','inl birthin'),Y=new Date().getFullYear();
+  f.inputMode='numeric';f.maxLength=4;f.placeholder='如 1990';f.value=me.birth||'';f.setAttribute('aria-label','出生年份');b.replaceWith(f);
+  editField(f,{commit:v=>{if(v===String(me.birth||''))return '';if(v&&!(/^\d{4}$/.test(v)&&+v>=1900&&+v<=Y)){toast('请填四位数的年份，例如 1990');return ''}me=v?{birth:+v,u:now()}:{u:now()};return true}})}
 /* text boxes on a goal's row. A box covers p.n weeks (1 when missing), from the Monday it is stored under. */
 // Life goals use the same boxes with years as columns: their keys are years ('2027') and p.n counts years.
 const WU={add:(k,n)=>shift(k,7*n),diff:(a,b)=>Math.round(daysBetween(a,b)/7),label:(s,e)=>md(s)+' – '+md(shift(e,6)),unit:' 周',sec:w=>weekYear(w),cols:y=>yearWeeks(y)};
@@ -2390,7 +2397,7 @@ function saveEdit(title){
   save();closeSheet();render();toast(twin?'已修改（Routine 和习惯库都更新了）':'已修改')}
 
 /* ---------- backup & restore ---------- */
-function snapshot(){return {app:'daily-routine',version:1,exportedAt:new Date().toISOString(),tasks,library,patterns,cats,goals,days}}
+function snapshot(){return {app:'daily-routine',version:1,exportedAt:new Date().toISOString(),tasks,library,patterns,cats,goals,days,me}}
 function markBackedUp(){lastBackup=todayKey();save();render();updateBkInfo()}
 function updateBkInfo(){$('lastBk').textContent=lastBackup?('上次备份：'+lastBackup):'还没有备份过';$('bkText').value=JSON.stringify(snapshot())}
 function openBk(){closeSheet();$('bkSheet').hidden=false;$('scrim').hidden=false;updateBkInfo()}
@@ -2414,6 +2421,7 @@ function restore(text){
   if(Array.isArray(d.patterns))patterns=d.patterns.map(x=>({...x,u:n}));
   if(Array.isArray(d.cats))cats=d.cats.map(x=>({...x,u:n}));
   if(Array.isArray(d.goals))goals=d.goals.map(x=>({...x,u:n}));
+  if(d.me&&+d.me.birth)me={birth:+d.me.birth,u:n};
   days={};for(const[k,v]of Object.entries(d.days&&typeof d.days==='object'?d.days:{}))days[k]={...v,u:n};
   for(const x of [...tasks,...library,...patterns,...cats,...goals])delete gone[x.id];
   migratePlans(false);
@@ -2486,8 +2494,8 @@ async function syncNow(){
     try{
       const g=await gh('/gists/'+sync.gistId);
       const remote=await fetchGistData(g);
-      const merged=mergeData({tasks,library,patterns,cats,goals,days,gone},remote);
-      tasks=merged.tasks;library=merged.library;patterns=merged.patterns;cats=merged.cats;goals=merged.goals;days=merged.days;gone=merged.gone;
+      const merged=mergeData({tasks,library,patterns,cats,goals,days,gone,me},remote);
+      tasks=merged.tasks;library=merged.library;patterns=merged.patterns;cats=merged.cats;goals=merged.goals;days=merged.days;gone=merged.gone;me=merged.me;
       normalize();saveLocal();render();
       if(canon(merged)!==canon(remote)){
         await gh('/gists/'+sync.gistId,{method:'PATCH',body:JSON.stringify({files:{[GIST_FILE]:{content:JSON.stringify({app:'daily-routine',version:2,...merged})}}})});
@@ -2506,7 +2514,7 @@ async function connect(token){
     const user=await gh('/user',{},token);
     let gist=null;
     for(let page=1;page<=5&&!gist;page++){const list=await gh('/gists?per_page=100&page='+page,{},token);gist=list.find(x=>x.description===GIST_DESC&&x.files&&x.files[GIST_FILE]);if(list.length<100)break}
-    if(!gist){gist=await gh('/gists',{method:'POST',body:JSON.stringify({description:GIST_DESC,public:false,files:{[GIST_FILE]:{content:JSON.stringify({app:'daily-routine',version:2,tasks,library,patterns,cats,goals,days,gone})}}})},token)}
+    if(!gist){gist=await gh('/gists',{method:'POST',body:JSON.stringify({description:GIST_DESC,public:false,files:{[GIST_FILE]:{content:JSON.stringify({app:'daily-routine',version:2,tasks,library,patterns,cats,goals,days,gone,me})}}})},token)}
     sync={token,gistId:gist.id,login:user.login,last:0};saveSync();
     $('tokInput').value='';
     await syncNow();
@@ -2526,7 +2534,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()}
 setInterval(()=>{if(!document.hidden)syncNow()},120000);
 
 /* boot */
-const local=lsLoad();tasks=local.tasks||[];days=local.days||{};library=local.library||[];gone=local.gone||{};patterns=local.patterns||[];cats=Array.isArray(local.cats)?local.cats:[];goals=Array.isArray(local.goals)?local.goals:[];seeded=!!local.seeded;lastBackup=local.lastBackup||'';
+const local=lsLoad();tasks=local.tasks||[];days=local.days||{};library=local.library||[];gone=local.gone||{};patterns=local.patterns||[];cats=Array.isArray(local.cats)?local.cats:[];goals=Array.isArray(local.goals)?local.goals:[];me=local.me||{};seeded=!!local.seeded;lastBackup=local.lastBackup||'';
 if(!seeded){for(const p of SEED_PATTERNS)if(!patterns.some(x=>x.id===p.id)&&!gone[p.id])patterns.push(JSON.parse(JSON.stringify(p)));seeded=true}
 migratePlans(!local.v2);normalize();saveLocal();
 route();

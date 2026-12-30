@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>每日 Routine</title>
 <meta name="description" content="每日习惯打卡和习惯库，数据只存在你自己的设备上。">
-<meta name="theme-color" content="#FAF9F6">
+<meta name="theme-color" content="#FBFAF7">
 <meta name="color-scheme" content="light only">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -17,12 +17,12 @@
 <style>
 /* Layout: pages in one file — #main (date bar + dial, 7-day strip, lists), #week, #library, #tpl, #year. Phone: sheets slide up, floating dock at bottom. Desktop (≥1000px): dock becomes a left sidebar, day page goes two-column, sheets become centered dialogs */
 :root{
-  --bg:#FAF9F6; --bg-glow:#FAF9F6; --surface:#FFFFFF; --surface-2:#F2F0EB; --fg:#24261F; --muted:#757268; --line:rgba(43,42,38,.08); --line-2:rgba(43,42,38,.18);
-  --accent:#2C5444; --accent-2:#456B5A; --accent-soft:rgba(44,84,68,.09); --on-accent:#FFFFFF; --today:#B0573D;
-  --sun:#B8955A; --done:#9B9890; --danger:#A64B3E; --warn-soft:#F6F0E0; --warn:#7E6224;
-  --c-life:#66836F; --c-work:#547085; --c-research:#7C6886; --c-hobby:#A37B47;
-  --c-life-bg:#EEF1ED; --c-work-bg:#ECF0F2; --c-research-bg:#F1EEF2; --c-hobby-bg:#F5F0E7;
-  --h0:#ECEAE4; --h1:#D9E2DA; --h2:#ABC2B3; --h3:#6C9080; --h4:#2C5444;
+  --bg:#FBFAF7; --bg-glow:#FBFAF7; --surface:#FFFFFF; --surface-2:#F3F1EC; --fg:#1F2421; --muted:#706F69; --line:rgba(38,40,36,.08); --line-2:rgba(38,40,36,.18);
+  --accent:#24594B; --accent-2:#4B8A76; --accent-soft:rgba(36,89,75,.09); --on-accent:#FFFFFF; --today:#BC5138;
+  --sun:#C28F3C; --dusk:#5F6699; --done:#96958D; --danger:#A8423A; --warn-soft:#F9F0DD; --warn:#7C5C1C;
+  --c-life:#3E7D69; --c-work:#4A6D9E; --c-research:#7F6297; --c-hobby:#AC7930;
+  --c-life-bg:#EAF3EF; --c-work-bg:#EBF0F7; --c-research-bg:#F2EDF6; --c-hobby-bg:#F9F1E3;
+  --h0:#EDEBE5; --h1:#DCE9E0; --h2:#A8CBB9; --h3:#5C9581; --h4:#24594B;
   --sh-1:0 0 0 1px rgba(15,15,15,.08);
   --sh-card:0 0 0 1px rgba(15,15,15,.08),0 2px 4px rgba(15,15,15,.08);
   --sh-2:0 0 0 1px rgba(15,15,15,.05),0 3px 6px rgba(15,15,15,.1),0 9px 24px rgba(15,15,15,.2);
@@ -226,7 +226,7 @@ li.is-done .title{color:var(--done);text-decoration:line-through;text-decoration
 .hr.empty>div{padding:0}
 .hr.empty>b{color:var(--line);font-size:11px;padding-top:0;line-height:1}
 .ti{display:flex;align-items:center;gap:8px;background:var(--surface-2);border-radius:12px;padding:8px 10px;border-left:3px solid var(--accent)}
-.ti.am{border-left-color:var(--sun)} .ti.pm{border-left-color:var(--muted)}
+.ti.am{border-left-color:var(--sun)} .ti.pm{border-left-color:var(--dusk)}
 .ti.editing{outline:2px solid var(--accent)}
 .ti .tm{font:600 13px var(--f-num);font-variant-numeric:tabular-nums;color:var(--muted);flex:none}
 .ti .tt{flex:1;min-width:0;overflow-wrap:anywhere;border:0;background:none;color:var(--fg);font:15px var(--f-body);text-align:left;padding:0;cursor:pointer}
@@ -367,7 +367,7 @@ li .edit,li .del{padding:6px 7px;flex:none}
 li{padding:12px 14px;min-height:52px}
 li+li::before{left:48px}
 .chk{width:20px;height:20px;border-radius:4px;border:1.5px solid var(--line-2)}
-.chk:checked{background:var(--accent);border-color:var(--accent)}
+.chk:checked{background:var(--cc,var(--accent));border-color:var(--cc,var(--accent))}
 .chk:checked::after{width:5px;height:10px;border-width:0 2px 2px 0}
 .chk:checked{animation:none}
 .c{border-radius:4px;width:20px;height:20px}
@@ -379,7 +379,7 @@ li+li::before{left:48px}
 .wd.full .pip{background:var(--accent)}
 .empty,.card,ul,.week,.ystats div,.mon{border-radius:var(--r-lg)}
 .pbar{display:inline-block;width:48px;height:4px;border-radius:2px;background:rgba(55,53,47,.12);overflow:hidden;vertical-align:middle}
-.pbar i{display:block;height:100%;background:rgba(55,53,47,.45);border-radius:2px;transition:width .3s var(--ease)}
+.pbar i{display:block;height:100%;background:var(--accent-2);border-radius:2px;transition:width .3s var(--ease)}
 /* week board: a calendar row of day columns, each with a card */
 .calbar{display:flex;align-items:center;gap:6px}
 .calbar b{font:700 17px var(--f-body);flex:1;letter-spacing:-.01em}
@@ -421,7 +421,7 @@ li+li::before{left:48px}
 #tplPage .hl span{font:500 11px var(--f-num);color:var(--muted);background:var(--bg)}
 #tplPage .hl.half{opacity:.5}
 /* blocks look like the week board's cards: white, hairline shadow, colour bar on the left */
-#tplPage .blk{background:#fff;border:0;border-left:3px solid var(--cc);border-radius:4px;box-shadow:var(--sh-card);padding:4px 8px 8px 8px}
+#tplPage .blk{background:var(--cbg);border:0;border-left:3px solid var(--cc);border-radius:4px;box-shadow:var(--sh-card);padding:4px 8px 8px 8px}
 #tplPage .blk:hover{box-shadow:0 0 0 1px rgba(15,15,15,.12),0 3px 8px rgba(15,15,15,.12)}
 #tplPage .blk.lift{box-shadow:0 10px 24px -6px rgba(15,15,15,.3);z-index:5}
 #tplPage .blk .bt{font-weight:500;font-size:13px}
@@ -454,7 +454,7 @@ li+li::before{left:48px}
 .seg button[aria-selected="true"]{background:#fff;color:var(--fg);box-shadow:0 0 0 1px rgba(15,15,15,.06),0 1px 2px rgba(15,15,15,.1)}
 #weekPage .calbar b{font-size:16px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:480px){#weekPage .calbar{gap:2px}#weekPage .calbar b{font-size:15px}#weekPage .calbar .tbtn{padding:5px 6px}.seg button{padding:3px 8px}.seg{margin-right:2px}#weekPage .topbar h1{font-size:21px}.wstats{gap:2px 10px;font-size:12px}}
-.bcol.is-today{background:rgba(44,84,68,.045)}
+.bcol.is-today{background:rgba(36,89,75,.045)}
 .bnum{align-self:flex-end;border:0;background:none;font:500 14px var(--f-num);color:var(--fg);min-width:26px;height:26px;border-radius:13px;padding:0 6px;cursor:pointer;font-variant-numeric:tabular-nums}
 .bnum:hover{background:rgba(55,53,47,.08)}
 .bcol.fut .bnum{color:var(--muted)}
@@ -466,8 +466,8 @@ li+li::before{left:48px}
 .btitle:hover{text-decoration:underline;text-underline-offset:3px}
 .bprog{display:flex;align-items:center;gap:8px;font:500 12.5px var(--f-num);color:var(--fg);margin:2px 0 4px;font-variant-numeric:tabular-nums}
 .brow{display:flex;align-items:flex-start;gap:7px;font-size:13px;line-height:1.3;padding:3px 0;cursor:pointer;min-width:0}
-.brow input{appearance:none;-webkit-appearance:none;flex:none;width:15px;height:15px;margin:1px 0 0;border:1.5px solid rgba(55,53,47,.45);border-radius:3px;display:grid;place-items:center;cursor:pointer;background:#fff}
-.brow input:checked{background:var(--accent);border-color:var(--accent)}
+.brow input{appearance:none;-webkit-appearance:none;flex:none;width:15px;height:15px;margin:1px 0 0;border:1.5px solid color-mix(in srgb,var(--cc) 60%,#fff);border-radius:3px;display:grid;place-items:center;cursor:pointer;background:#fff}
+.brow input:checked{background:var(--cc);border-color:var(--cc)}
 .brow input:checked::after{content:"";width:3.5px;height:7.5px;border:solid #fff;border-width:0 1.8px 1.8px 0;transform:translateY(-1px) rotate(45deg)}
 .brow input:disabled{border-style:dashed;cursor:default}
 .brow span{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -642,7 +642,7 @@ li+li::before{left:42px;right:12px}
   .form input,.form select{font-size:14.5px}
 }
 /* goals page: life goals on top, then one table per year with every week as a column */
-#goalPage{container-type:inline-size;--cw:92px;--nw:226px;--g0:#2C5444;--g1:#8F7346;--g2:#5A7486;--g3:#2C5444}
+#goalPage{container-type:inline-size;--cw:92px;--nw:226px;--g0:#24594B}
 #goalPage.fit{--cw:0px}
 #gTables{display:flex;flex-direction:column;gap:22px}
 .gsec{display:flex;align-items:center;gap:10px;margin-bottom:8px}
@@ -656,10 +656,11 @@ li+li::before{left:42px;right:12px}
 .gwrap{position:relative;overflow-x:auto;overscroll-behavior-x:contain;border-radius:var(--r-md);background:var(--surface);box-shadow:var(--sh-1);scrollbar-width:thin}
 .gt{border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:13px;width:calc(var(--nw) + var(--n)*var(--cw));min-width:100%}
 .gt .c1{width:var(--nw)}
-.gt th{font-weight:600;color:#fff;padding:7px 6px;font-size:12.5px;text-align:center;border-right:1px solid rgba(255,255,255,.3);overflow:hidden;white-space:nowrap}
-.gt th.h1{background:#24443A;z-index:4}
-.gt .m0,.gt .m2{--mc:#3F6454;--ms:#F1F2ED}.gt .m1,.gt .m3{--mc:#557768;--ms:#F8F8F5}
-.gt th.mo{background:var(--mc);overflow:visible}
+.gt th{font-weight:600;color:#fff;padding:7px 6px;font-size:12.5px;text-align:center;border-right:1px solid var(--line);overflow:hidden;white-space:nowrap}
+.gt th.h1{background:#F3F1EC;color:var(--fg);border-bottom:0;z-index:4}
+.gt .m0{--mc:#E3EBF3;--mi:#34506F;--ms:#F6F9FB}.gt .m1{--mc:#E2EEE6;--mi:#2C5A49;--ms:#F6FAF7}.gt .m2{--mc:#F6EBD3;--mi:#735519;--ms:#FCF9F1}.gt .m3{--mc:#F4E4DC;--mi:#7E4430;--ms:#FCF7F4}
+.gt .m0.alt,.gt .m1.alt,.gt .m2.alt,.gt .m3.alt{--ms:#fff}.gt .mo.alt{--mc2:55%}
+.gt th.mo{color:var(--mi);background:color-mix(in srgb,var(--mc) var(--mc2,100%),#fff);overflow:visible}
 .gt th.mo span{position:sticky;left:calc(var(--nw) + 10px);right:10px;display:inline-block}
 .gt th.sub{background:var(--ms);color:var(--fg);padding:4px 0;font:500 11.5px/1.35 var(--f-num);border-right:1px solid var(--line);font-variant-numeric:tabular-nums}
 .gt th.sub small{display:block;font-size:10.5px;color:var(--muted);font-weight:400}
@@ -667,7 +668,7 @@ li+li::before{left:42px;right:12px}
 .gt .stick{position:sticky;left:0;z-index:3;border-right:1px solid var(--line-2)}
 .gt td{border-top:1px solid var(--line);padding:0;height:46px}
 .gt td.stick{background:var(--surface);padding:6px 10px}
-.gt tr:hover td.stick{background:#FBFAF8}
+.gt tr:hover td.stick{background:#FAF9F6}
 .gname{display:flex;align-items:flex-start;gap:8px;text-align:left}
 .gname .chk{width:16px;height:16px;margin-top:2px}
 .gname .gopen{font-size:13.5px;line-height:1.4;font-weight:500}
@@ -699,11 +700,11 @@ section h2 em{font:500 12.5px var(--f-num);color:var(--muted);margin-left:auto;f
 .wd{gap:6px;border-radius:8px}
 .wd .pip,.wd.full .pip{width:34px;height:34px;border:0;overflow:visible;background:conic-gradient(var(--accent) calc(var(--p,0)*1%),var(--h0) 0)}
 .wd .pip::before{content:"";position:absolute;inset:2.5px;border-radius:50%;background:var(--surface)}
-.wd.sel .pip::before{background:#EFF1EC}
+.wd.sel .pip::before{background:#EDF3EF}
 .wd.full .pip::before{display:none}
 .wd.full .pip{background:var(--accent)}
 .wd.fut .pip{background:none}.wd.fut .pip em{color:var(--muted)}
-.wd.sel{background:#EFF1EC}
+.wd.sel{background:#EDF3EF}
 .lhead{display:flex;align-items:center;gap:10px;min-height:30px;margin-bottom:6px}
 .lhead h2{margin:0;font-size:17px;font-weight:700;letter-spacing:-.01em;flex:1}
 .lhead .edit{margin-right:-6px}
@@ -757,7 +758,7 @@ html.locked{overflow:hidden}
 @media (min-width:1000px){
   html{scrollbar-gutter:stable}
   .phone{display:none!important}
-  .bar-bottom,.bar-bottom[hidden]{padding:22px 12px 14px;background:#F4F2ED}
+  .bar-bottom,.bar-bottom[hidden]{padding:22px 12px 14px;background:#F6F4EF}
   .bar-bottom .brand{font-size:16px;padding:0 10px 18px}
   .bar-bottom .btn{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:7px;font-size:14px}
   .bar-bottom .btn .ic{width:18px;height:18px}
@@ -807,7 +808,9 @@ html.locked{overflow:hidden}
 .gt td.w{border-right:1px solid var(--line);position:relative}
 .gt td.w.on{background:color-mix(in srgb,var(--gc,var(--g0)) 6%,transparent)}
 .gt td.w.now{box-shadow:inset 1.5px 0 0 var(--today)}
-.lv-month{--gc:var(--g2)}.lv-week{--gc:var(--g1)}
+.gt tr[data-id],#wkGoals li{--cc:var(--gc)}
+.gt tr[data-id] .chk:not(:checked),#wkGoals .chk:not(:checked){border-color:color-mix(in srgb,var(--gc) 55%,#fff)}
+.gt tr[data-id] td.stick{box-shadow:inset 3px 0 0 var(--gc)}
 .wp{position:absolute;inset:0;width:100%;border:0;background:none;padding:0;cursor:text;color:transparent;font-size:13px;border-radius:0}
 .wp:hover,.wp:focus-visible{background:var(--surface-2);color:var(--muted)}
 .gb{position:absolute;top:2px;bottom:2px;left:calc(var(--off,0)*(100% + 1px) + 2px);width:calc(var(--len)*(100% + 1px) - 5px);z-index:1;border-radius:5px;background:var(--gc,var(--g0));color:#fff;font:500 11.5px/1.3 var(--f-body);cursor:grab;overflow:clip;display:flex;align-items:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:box-shadow .15s,filter .15s}
@@ -908,6 +911,16 @@ tr.drag .gd{color:var(--accent);font-weight:600}
   #wBoardBox .bcol.ew>.bpick{left:8px;right:auto;width:calc(100% - 16px);text-align:left}
 }
 @media (max-width:999px){.inl{font-size:16px}}
+.gcol{display:flex;flex-direction:column;gap:7px;font-size:13px;color:var(--muted)}.gcol .sw{width:24px;height:24px}.swatches .sw[aria-pressed="true"]{outline:2px solid var(--fg);outline-offset:1px}
+#goalPage .topbar{border-radius:0;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+@media (hover:none){.gt .gb .gl:not(.v){padding:0 8px}.gt .gb.small .gl:not(.v){padding:0 4px}.gb.small .gh.l::after{left:1px}.gb.small .gh.r::after{right:1px}.gb.small .gh::after{opacity:.35}}
+/* two lines per goal: the plan above, week by week below */
+#goalPage:not(.fit) .gt:not(.yr) td.w{height:25px}#goalPage:not(.fit) .gt:not(.yr) tr.two td.w{height:35px}
+.gt tr.l2 td.w{border-top:1px dashed var(--line)}
+.gt tr.l2 td.w.on{background:color-mix(in srgb,var(--gc) 3%,transparent)}
+.l2 .gb:not(.typing){background:color-mix(in srgb,var(--gc) 17%,#fff);color:color-mix(in srgb,var(--gc) 82%,#000)}
+.l2 .gb.ok:not(.typing){background:color-mix(in srgb,var(--gc) 7%,#fff);color:color-mix(in srgb,var(--gc) 65%,#777)}
+.gt:not(.yr) tr:not(.two) .gb .gl{-webkit-line-clamp:1}
 /* goals: drag the name to reorder */
 .gt tr[data-id] td.stick{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .gt td.stick .inl{user-select:text;-webkit-user-select:text}
@@ -1052,7 +1065,7 @@ tr.drag .gd{color:var(--accent);font-weight:600}
 <main class="wrap" id="goalPage" hidden>
   <div class="topbar"><button class="back" id="goalBack" type="button">‹ 返回</button><h1><span class="sr">目标：</span><button class="fold" id="gLife" type="button">人生目标</button></h1><p id="gHint"></p><button class="mini ghost" id="gMore10" type="button">＋ 10 年</button><div class="seg" id="gTabs"><button type="button" data-v="wide">展开</button><button type="button" data-v="fit">全年</button></div><button class="ylink" id="gToday" type="button" style="margin:0">本周</button></div>
   <div id="gTables"></div>
-  <p class="note">人生目标按年份排，下面每个年度一张表按周排。点文本框或空着的周直接写，回车保存，Tab 到下一格；拖文本框移位，拖两端改长短；上下拖目标名字调整顺序（手机上先按住再拖）。「⋯」里可以设日期、上级目标和删除。</p>
+  <p class="note">人生目标按年份排，下面每个年度一张表按周排。点文本框或空着的周直接写，回车保存，Tab 到下一格；拖文本框移位，拖两端改长短；上下拖目标名字调整顺序（手机上先按住再拖）。「展开」时每个目标有两行：上面一行写阶段，下面一行写每周具体做什么。「⋯」里可以设日期、上级目标和删除。</p>
 </main>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1162,6 +1175,7 @@ tr.drag .gd{color:var(--accent);font-weight:600}
     <label id="gParentBox">属于<select id="gParent"></select></label>
     <label id="gStartBox">开始<input id="gStart" type="date" required></label>
     <label id="gEndBox">结束<input id="gEnd" type="date" required></label>
+    <div class="full gcol"><span id="gSwL">颜色</span><div class="swatches" id="gSw" role="group" aria-labelledby="gSwL"></div></div>
     <div class="row"><button type="button" class="del" id="gDel">删除</button><button type="submit" class="btn" id="gSave">保存修改</button></div>
   </form>
 </div>
@@ -1197,12 +1211,12 @@ tr.drag .gd{color:var(--accent);font-weight:600}
 <div class="toast" id="toast" hidden></div>
 
 <script>
-const PERIODS=[{k:'am',name:'早晨',c:'var(--sun)'},{k:'day',name:'白天',c:'var(--accent)'},{k:'pm',name:'晚上',c:'var(--muted)'}];
+const PERIODS=[{k:'am',name:'早晨',c:'var(--sun)'},{k:'day',name:'白天',c:'var(--accent)'},{k:'pm',name:'晚上',c:'var(--dusk)'}];
 const PNAME={am:'早晨',day:'白天',pm:'晚上'};
 const BUILTIN_CATS=[{k:'life',name:'生活习惯'},{k:'work',name:'工作'},{k:'research',name:'研究'},{k:'hobby',name:'兴趣'}];
 // colours a new category can use (text colour, light background)
-const PALETTE={red:['#A65D52','#F6EAE7'],yellow:['#A38949','#F6F0E0'],pink:['#99637D','#F5ECF1'],brown:['#856B5A','#F2EDE8'],gray:['#7D7A73','#F0EFEB'],
-  green:['#66836F','#EEF1ED'],blue:['#547085','#ECF0F2'],purple:['#7C6886','#F1EEF2'],orange:['#A37B47','#F5F0E7']};
+const PALETTE={red:['#AE5048','#F9ECE9'],yellow:['#94802F','#F6F2DD'],pink:['#A9557A','#F8ECF1'],brown:['#8A6650','#F4EDE7'],gray:['#75756F','#F0EFEB'],
+  green:['#3E7D69','#EAF3EF'],blue:['#4A6D9E','#EBF0F7'],purple:['#7F6297','#F2EDF6'],orange:['#AC7930','#F9F1E3']};
 const PKEYS=Object.keys(PALETTE);
 let CATS=[...BUILTIN_CATS], CNAME=Object.fromEntries(CATS.map(c=>[c.k,c.name])), catSig='';
 const catOf=x=>CNAME[x&&x.cat]?x.cat:'life';
@@ -1390,7 +1404,7 @@ function render(){
     s.innerHTML='<h2><span class="sw"></span></h2><ul></ul>';
     s.querySelector('.sw').style.background=P.c; s.querySelector('h2').append(P.name,elm('em','',list.filter(x=>done.includes(x.id)).length+' / '+list.length));
     const ul=s.querySelector('ul');
-    for(const x of list){const li=document.createElement('li');const isD=done.includes(x.id);li.className=(isD?'is-done':'')+(fut?' is-fut':'');
+    for(const x of list){const li=document.createElement('li');const isD=done.includes(x.id);li.className='cat-'+catOf(x)+(isD?' is-done':'')+(fut?' is-fut':'');
       const cb=document.createElement('input');cb.type='checkbox';cb.className='chk';cb.id='c-'+x.id;cb.checked=isD;cb.disabled=fut;cb.setAttribute('aria-label',x.title);cb.onchange=()=>toggle(x.id);
       const tx=document.createElement('label');tx.className='t';tx.htmlFor=cb.id;
       const ti=document.createElement('span');ti.className='title';ti.textContent=x.title;tx.append(ti,meta(x));
@@ -1529,9 +1543,11 @@ $('catForm').addEventListener('submit',e=>{e.preventDefault();if(addCat($('catNa
 // Goals saved before start/end existed take their dates from period: '2026' | '2026-12' | Monday's date.
 const GLEVELS={life:'人生目标',year:'年度目标',month:'月目标',week:'周目标'}, GRANK=Object.keys(GLEVELS);
 let gFit=false, gScroll=true, gYears=0, gOpen={}, goalEdit=null, goalYear='';
-try{if(localStorage.getItem('routine.glife')==='0')gOpen.life=false}catch(_){}
+try{if(localStorage.getItem('routine.glife')==='0')gOpen.life=false;Object.assign(gOpen,JSON.parse(localStorage.getItem('routine.gopen')||'{}'))}catch(_){}
 try{gFit=localStorage.getItem('routine.gfit')==='1'}catch(_){}
-const goalOf=id=>id?goals.find(g=>g.id===id):undefined;
+const goalOf=id=>{if(!id)return undefined;if(id.endsWith('~2')){const g=goals.find(g=>g.id===id.slice(0,-2));return g&&line2(g)}return goals.find(g=>g.id===id)};
+// the second line of a goal (its week by week plans, kept in plan2), usable wherever a goal with a plan is
+const line2=g=>Object.create(g,{id:{value:g.id+'~2'},sub:{value:true},plan:{get:()=>g.plan2,set:v=>{g.plan2=v}},u:{get:()=>g.u,set:v=>{g.u=v}}});
 const ymAdd=(ym,n)=>{const [y,m]=ym.split('-').map(Number),d=new Date(y,m-1+n,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
 function gReset(){gScroll=true;gYears=0}
 // the whole year / month / week around a date
@@ -1550,17 +1566,24 @@ const weekNo=mon=>Math.round(daysBetween(monday(weekYear(mon)+'-01-04'),mon)/7)+
 const md=k=>(+k.slice(5,7))+'/'+(+k.slice(8));
 // years a goal shows up in: where its dates or its weekly plans are
 function gYearsOf(g){const s=new Set(),add=(a,b)=>{for(let y=weekYear(a);y<=weekYear(b)&&s.size<30;y++)s.add(y)};
-  add(...gWeeks(g));for(const k in g.plan||{})add(k,boxEnd(k,g.plan[k]));return s}
+  add(...gWeeks(g));for(const P of [g.plan,g.plan2])for(const k in P||{})add(k,boxEnd(k,P[k]));return s}
 const gPlans=g=>Object.values(g.plan||{});
 function gSetDone(id,on){const g=goalOf(id);if(!g)return;g.done=on;g.u=now();save();render();const c=document.querySelector('#gTables .chk[data-id="'+id+'"]');if(c)c.focus()}
 function setPlanText(g,w,v){const p={...(g.plan||{})};if(v&&v.t)p[w]=v;else delete p[w];g.plan=p;g.u=now()}
 const elm=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
 // place in the list: when it was added, unless it was moved by hand
 const gOrd=g=>typeof g.o==='number'?g.o:g.at||0;
+// every goal has a colour: its own, or else the one of the goal above it. Goals at the top get the least used one
+const GCOL={pine:'#2F6656',blue:'#41658F',plum:'#775782',ochre:'#8E6A28',rose:'#A25069',teal:'#28737F',olive:'#65723A',clay:'#9E573D'},GKEYS=Object.keys(GCOL);
+function gColors(){const top=goals.filter(g=>!goalOf(g.parent)),n={};for(const g of top)if(GCOL[g.c])n[g.c]=(n[g.c]||0)+1;
+  for(const g of top.filter(g=>!GCOL[g.c]).sort((a,b)=>(a.level==='life'?0:1)-(b.level==='life'?0:1)||(a.at||0)-(b.at||0)||(a.id<b.id?-1:1))){g.c=GKEYS.reduce((x,k)=>(n[k]||0)<(n[x]||0)?k:x);n[g.c]=(n[g.c]||0)+1}}
+const gCol=g=>{for(let x=g,i=0;x&&i<6;x=goalOf(x.parent),i++)if(GCOL[x.c])return GCOL[x.c];return GCOL.pine};
 function renderGoals(){
   if(gEdit&&gEdit.el.isConnected)return;
   if($('goalPage').hidden)return;
   if(gDrag||(gRow&&gRow.live))return;
+  gColors();
+  try{localStorage.setItem('routine.gopen',JSON.stringify(gOpen))}catch(_){} // which years are folded, kept for next time
   const el=elm,t=todayKey(),nowW=monday(t),thisY=weekYear(nowW);
   $('goalPage').classList.toggle('fit',gFit);
   for(const b of $('gTabs').children)b.setAttribute('aria-selected',(b.dataset.v==='fit')===gFit?'true':'false');
@@ -1583,7 +1606,7 @@ function renderGoals(){
     for(const y of LY){const d=y.slice(0,3),c='m'+(+d%2);if(d!==last){cell=el('th','mo '+c);cell.colSpan=1;cell.append(el('span','',d+'0 年代'));r1.append(cell);last=d}else cell.colSpan++;
       const s=el('th','sub '+c+(y===ty?' now':''),y);s.append(el('small','',y===ty?'今年':y>ty?(y-ty)+' 年后':(ty-y)+' 年前'));r2.append(s)}
     H.append(r1,r2);T.append(H);const Y=el('tbody');
-    for(const g of lives){const tr=el('tr',g.done?'is-done':''),td=el('td','stick'),nm=el('div','gname'),o=btn('gopen','',()=>editTitle(g.id,'life')),gt=el('div','gtx'),mine=subs.filter(x=>gRoot(x)===g),sm=el('small'),_=Object.assign(tr.dataset,{id:g.id,up:g.done?'done':'',d:0}),K=Object.keys(g.plan||{}).sort();
+    for(const g of lives){const tr=el('tr',g.done?'is-done':''),td=el('td','stick'),nm=el('div','gname'),o=btn('gopen','',()=>editTitle(g.id,'life')),gt=el('div','gtx'),mine=subs.filter(x=>gRoot(x)===g),sm=el('small'),_=Object.assign(tr.dataset,{id:g.id,up:g.done?'done':'',d:0}),_c=tr.style.setProperty('--gc',gCol(g)),K=Object.keys(g.plan||{}).sort();
       o.append(el('span','',g.title));o.dataset.title=g.id;if(g.note)o.title=g.note;
       const s=[K.length&&K[0]+' – '+K.map(k=>boxEnd(k,g.plan[k])).sort().pop(),mine.length&&'目标 '+mine.filter(x=>x.done).length+'/'+mine.length].filter(Boolean).join(' · ');
       sm.append(el('span','gd',s||g.note||'点右边的年份写计划'));gt.append(o,sm);nm.append(check(g),gt,dots(g));td.append(nm);tr.append(td);
@@ -1604,28 +1627,34 @@ function renderGoals(){
     const rows=[],up=g=>{const p=goalOf(g.parent);return p&&set.has(p)?p.id:''},walk=(pid,depth)=>{for(const g of [...set].filter(x=>up(x)===pid).sort((a,b)=>gOrd(a)-gOrd(b)||(gDates(a)[0]<gDates(b)[0]?-1:1))){rows.push([g,depth]);if(depth<6)walk(g.id,depth+1)}};
     walk('',0);
     const sec=el('section','gyear'),top=el('div','gsec'),h=el('h2'),f=btn('fold',y+' 年',()=>{gOpen[y]=!open;gScroll=false;renderGoals()});f.setAttribute('aria-expanded',open?'true':'false');h.append(f);
-    const plans=[...set].flatMap(g=>Object.entries(g.plan||{}).filter(([w])=>weekYear(w)===y).map(e=>e[1]));
+    const plans=[...set].flatMap(g=>[...Object.entries(g.plan||{}),...Object.entries(g.plan2||{})].filter(([w])=>weekYear(w)===y).map(e=>e[1]));
     top.append(h,el('p','',[W.length+' 周',set.size&&'目标 '+[...set].filter(g=>g.done).length+' / '+set.size,plans.length&&'周计划 '+plans.filter(p=>p.d).length+' / '+plans.length].filter(Boolean).join(' · ')));
     sec.append(top);sec.dataset.y=y;box.append(sec);if(!open)continue;
     const wrap=el('div','gwrap'),T=el('table','gt');wrap.dataset.y=y;T.style.setProperty('--n',W.length);
     const cg=el('colgroup');cg.append(el('col','c1'));for(let i=0;i<W.length;i++)cg.append(el('col'));T.append(cg);
     const H=el('thead'),r1=el('tr'),r2=el('tr'),h1=el('th','h1 stick','目标');h1.rowSpan=2;r1.append(h1);
     let lastM=0,cell=null;
-    for(const w of W){const m=+shift(w,3).slice(5,7),c='m'+(m-1)%4;
+    for(const w of W){const m=+shift(w,3).slice(5,7),c='m'+Math.floor(m%12/3)+(m%2?'':' alt');
       if(m!==lastM){cell=el('th','mo '+c);cell.colSpan=1;cell.append(el('span','',gFit?m+'月':m+' 月'));r1.append(cell);lastM=m}else cell.colSpan++;
       const s=el('th','sub '+c+(w===nowW?' now':''),weekNo(w)+(gFit?'':'周'));s.append(el('small','',md(w)));s.title='第 '+weekNo(w)+' 周　'+md(w)+' – '+md(shift(w,6));r2.append(s)}
     H.append(r1,r2);T.append(H);
     const Y=el('tbody');
-    for(const [g,depth] of rows){const [a,b]=gDates(g),tr=el('tr','lv-'+g.level+(g.done?' is-done':'')),td=el('td','stick'),nm=el('div','gname');nm.style.paddingLeft=depth*14+'px';Object.assign(tr.dataset,{id:g.id,up:up(g),d:depth});
-      const o=btn('gopen','',()=>editTitle(g.id,y)),gt=el('div','gtx'),root=gRoot(g),pl=gPlans(g),late=!g.done&&b<t;if(g.note)o.title=g.note;
+    for(const [g,depth] of rows){const [a,b]=gDates(g),tr=el('tr','lv-'+g.level+(g.done?' is-done':'')),td=el('td','stick'),nm=el('div','gname');nm.style.paddingLeft=depth*14+'px';Object.assign(tr.dataset,{id:g.id,up:up(g),d:depth});tr.style.setProperty('--gc',gCol(g));
+      const o=btn('gopen','',()=>editTitle(g.id,y)),gt=el('div','gtx'),root=gRoot(g),pl=gPlans(g),al=[...pl,...Object.values(g.plan2||{})],late=!g.done&&b<t;if(g.note)o.title=g.note;
       o.append(el('span','',g.title));o.dataset.title=g.id;
-      const sm=el('small',late?'late':'');sm.append(el('span','gd',(late?'已过期 · ':'')+md(a)+' – '+md(b)+(pl.length?' · '+pl.filter(p=>p.d).length+'/'+pl.length:'')));
+      const sm=el('small',late?'late':'');sm.append(el('span','gd',(late?'已过期 · ':'')+md(a)+' – '+md(b)+(al.length?' · '+al.filter(p=>p.d).length+'/'+al.length:'')));
       if(root.level==='life'&&!depth){sm.append(el('span','groot',' · '+root.title));sm.title=root.title}
       gt.append(o,sm);nm.append(check(g),gt,dots(g));td.append(nm);tr.append(td);
       const [gs,ge]=gWeeks(g),cells=cells4(tr,g,W,w=>(w>=gs&&w<=ge?' on':'')+(w===nowW?' now':''),w=>'第 '+weekNo(w)+' 周',y);
       const put=r=>{if(r)cells[W[r[1]]].append(r[0])};
       if(pl.length)for(const k in g.plan)put(gBox(g,k,y,W,k,boxEnd(k,g.plan[k]),g.plan[k]));else put(gBox(g,'',y,W,gs,ge,null));
-      Y.append(tr)}
+      Y.append(tr);if(gFit)continue;
+      const g2=line2(g),t2=el('tr',tr.className+' l2'),P2=g2.plan||{};t2.dataset.sub=g.id;t2.style.setProperty('--gc',gCol(g));td.rowSpan=2;
+      const c2=cells4(t2,g2,W,w=>(w>=gs&&w<=ge?' on':'')+(w===nowW?' now':''),w=>'第 '+weekNo(w)+' 周，每周计划',y);
+      for(const k in P2){const r=gBox(g2,k,y,W,k,boxEnd(k,P2[k]),P2[k]);if(r)c2[W[r[1]]].append(r[0])}
+      // a line is only as high as its text needs
+      for(const [r,P] of [[tr,g.plan||{}],[t2,P2]])if(Object.keys(P).some(k=>(P[k].n||1)*5<P[k].t.length+(P[k].d?1:0)))r.classList.add('two');
+      Y.append(t2)}
     const ar=el('tr','addr'),at=el('td','stick');at.append(btn('gadd','＋ 添加目标',()=>addGoalRow(y)));const rest=el('td');rest.colSpan=W.length;ar.append(at,rest);Y.append(ar);
     T.append(Y);wrap.append(T);sec.append(wrap);
     // keep the sideways position, or bring this week into view on arrival
@@ -1664,7 +1693,7 @@ function fitText(){
 let gFitT;addEventListener('resize',()=>{clearTimeout(gFitT);gFitT=setTimeout(()=>{pinSize();fitText()},120)});
 if(document.fonts)document.fonts.ready.then(()=>fitText());
 $('gTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gFit=b.dataset.v==='fit';try{localStorage.setItem('routine.gfit',gFit?'1':'0')}catch(_){}gScroll=true;renderGoals()});
-$('gLife').onclick=()=>{const o=gOpen.life===false;gOpen.life=o;try{localStorage.setItem('routine.glife',o?'1':'0')}catch(_){}renderGoals()};
+$('gLife').onclick=()=>{const o=gOpen.life===false;gOpen.life=o;renderGoals()};
 $('gMore10').onclick=()=>{lifeMore+=10;renderGoals()};
 $('gToday').onclick=()=>{gOpen[weekYear(monday(todayKey()))]=true;gScroll=true;renderGoals();const s=document.querySelector('.gyear[data-y="'+weekYear(monday(todayKey()))+'"]');if(s)s.scrollIntoView({block:'start',behavior:'smooth'})};
 
@@ -1707,7 +1736,7 @@ const wkStart=w=>{const y=weekYear(w)+'-01-01';return w<y?y:w},wkEnd=w=>{const e
 // change a goal's boxes; its start and end follow the outermost boxes when they sat on them, or when a box now sticks out
 function changePlan(g,fn){
   const ends=()=>{const K=Object.keys(g.plan||{});return K.length?[K.reduce((x,k)=>k<x?k:x),K.map(k=>boxEnd(k,g.plan[k])).reduce((x,k)=>k>x?k:x)]:null};
-  const [gs,ge]=gWeeks(g),o=ends(),p={...(g.plan||{})};let [a,b]=gDates(g);fn(p);g.plan=p;g.u=now();const n=ends();if(!n||g.level==='life')return;
+  const [gs,ge]=gWeeks(g),o=ends(),p={...(g.plan||{})};let [a,b]=gDates(g);fn(p);g.plan=p;g.u=now();const n=ends();if(!n||g.sub||g.level==='life')return;
   if(n[0]<gs||(o&&o[0]===gs&&n[0]!==gs))a=wkStart(n[0]);if(n[1]>ge||(o&&o[1]===ge&&n[1]!==ge))b=wkEnd(n[1]);
   if(a<=b){g.start=a;g.end=b;g.period=gPeriod(g.level,a)}}
 // the box as drawn in year y; key '' is the still empty box of a goal without any plan
@@ -1728,7 +1757,7 @@ function gBox(g,key,y,W,s,e,p){
 function editPlan(id,w,y=UK(w).sec(w)){
   if(gEdit)gEdit.end(true,true);renderGoals();
   const g=goalOf(id),sec=document.querySelector('.gyear[data-y="'+y+'"]');if(!g||!sec)return;
-  const has=gPlans(g).length,[gs,ge]=gWeeks(g),k=planAt(g,w),u=UK(w),bare=!has&&u===WU&&w>=gs&&w<=ge,s=k||(bare?gs:w),o=k&&g.plan[k],e=o?boxEnd(k,o):bare?ge:w,W=u.cols(y);
+  const has=gPlans(g).length,[gs,ge]=gWeeks(g),k=planAt(g,w),u=UK(w),bare=!has&&!g.sub&&u===WU&&w>=gs&&w<=ge,s=k||(bare?gs:w),o=k&&g.plan[k],e=o?boxEnd(k,o):bare?ge:w,W=u.cols(y);
   let el=sec.querySelector('.gb[data-g="'+id+'"][data-k="'+(k||'')+'"]');
   if(!el||(!k&&!bare)){const r=gBox(g,'new',y,W,s,e,null),td=sec.querySelector('.w[data-g="'+id+'"][data-w="'+w+'"]');if(!r||!td)return;el=r[0];td.append(el)}
   const td=el.closest('td'),wrap=el.closest('.gwrap'),nw=wrap.querySelector('.stick').offsetWidth,f=elm('textarea');let d=!!(o&&o.d);
@@ -1758,7 +1787,7 @@ let gDrag=null,gDragged=0;
 function boxDown(ev,el,id,key,y,mode){
   const g=goalOf(id);if(!g||ev.button>0||gDrag||el.classList.contains('typing')||key==='new')return;
   if(mode!=='move'){ev.stopPropagation();if(ev.pointerType==='mouse')ev.preventDefault()}
-  const p=key?g.plan[key]:null,[s,e]=p?[key,boxEnd(key,p)]:gWeeks(g),row=el.closest('tr'),cells=[...row.cells].slice(1),W=cells.map(c=>c.dataset.w);
+  const p=key?g.plan[key]:null,[s,e]=p?[key,boxEnd(key,p)]:gWeeks(g),row=el.closest('tr'),cells=[...row.cells].filter(c=>c.dataset.w),W=cells.map(c=>c.dataset.w);
   const D=gDrag={g,key,mode,el,row,cells,W,wrap:row.closest('.gwrap'),s0:s,e0:e,s,e,i0:Math.max(0,W.indexOf(s)),x0:ev.clientX,y0:ev.clientY,x:ev.clientX,pid:ev.pointerId,live:false,moved:false,touch:ev.pointerType!=='mouse',
     busy:key?Object.keys(g.plan).filter(k=>k!==key).map(k=>[k,boxEnd(k,g.plan[k])]):[]};
   D.from=dragIdx(D.x);
@@ -1773,7 +1802,7 @@ function dragMove(){const D=gDrag,i=dragIdx(D.x),last=D.W[D.W.length-1],u=UK(D.s
     s=u.add(s,n);e=u.add(e,n);if(D.busy.some(b=>b[0]<=e&&b[1]>=s))return}
   if(s!==D.s0||e!==D.e0)D.moved=true;D.s=s;D.e=e;
   const a=s<D.W[0]?0:D.W.indexOf(s),b=e>last?D.W.length-1:D.W.indexOf(e);D.el.style.setProperty('--off',a-D.i0);D.el.style.setProperty('--len',Math.max(1,b-a+1));
-  D.row.querySelector('.gd').textContent=u.label(s,e)+' · '+(u.diff(s,e)+1)+u.unit}
+  (D.row.dataset.sub?D.row.previousElementSibling:D.row).querySelector('.gd').textContent=u.label(s,e)+' · '+(u.diff(s,e)+1)+u.unit}
 function dragScroll(){const D=gDrag;if(!D||!D.live)return;const r=D.wrap.getBoundingClientRect(),n=D.wrap.querySelector('.stick').offsetWidth,d=D.x>r.right-36?9:D.x<r.left+n+24?-9:0;
   if(d&&Math.abs(D.x-D.x0)>5){const s=D.wrap.scrollLeft;D.wrap.scrollLeft+=d;if(D.wrap.scrollLeft!==s)dragMove()}requestAnimationFrame(dragScroll)}
 document.addEventListener('pointermove',e=>{const D=gDrag;if(!D||e.pointerId!==D.pid)return;D.x=e.clientX;
@@ -1794,7 +1823,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&gDrag)dragEnd(null,
    With a finger: press the name first. On the keyboard: Alt + up / down. */
 let gRow=null;
 const sibRows=tr=>[...tr.parentElement.children].filter(r=>r.dataset.id&&r.dataset.up===tr.dataset.up&&r.dataset.d===tr.dataset.d);
-const blockEnd=tr=>{let r=tr;while(r.nextElementSibling&&r.nextElementSibling.dataset.id&&+r.nextElementSibling.dataset.d>+tr.dataset.d)r=r.nextElementSibling;return r};
+const blockEnd=tr=>{let r=tr;for(let n;(n=r.nextElementSibling)&&(n.dataset.sub||n.dataset.id&&+n.dataset.d>+tr.dataset.d);)r=n;return r};
 function placeGoal(id,ids,pos){ // ids: the other goals of its level in order; pos: where it goes between them
   const g=goalOf(id),L=ids.map(goalOf).filter(Boolean),p=L[pos-1],n=L[pos];if(!g||!L.length)return;const B=undoPoint(),t=now();
   if(!p)g.o=gOrd(n)-1000;else if(!n)g.o=gOrd(p)+1;else if(gOrd(n)-gOrd(p)>.01)g.o=(gOrd(p)+gOrd(n))/2;
@@ -1834,15 +1863,21 @@ $('gTables').addEventListener('keydown',e=>{if(!e.altKey||(e.key!=='ArrowUp'&&e.
 function renderWeekPlans(){
   if(gEdit&&gEdit.el.isConnected)return;
   const box=$('wkGoals'),w=monday(cur),e=shift(w,6),rows=[];
-  for(const g of goals){if(g.level==='life')continue;const k=planAt(g,w),p=k&&g.plan[k],[a,b]=gDates(g);
+  gColors();for(const g of goals){if(g.level==='life')continue;const n0=rows.length,k=planAt(g,w),p=k&&g.plan[k],[a,b]=gDates(g);
+    const g2=line2(g),k2=planAt(g2,w),p2=k2&&g2.plan[k2];
+    if(p2)rows.push([p2.t,p?g.title+' · '+p.t:g.title,!!p2.d,v=>{setPlanText(g2,k2,{...p2,d:v});save();render()},v=>{if(v===p2.t)return '';setPlanText(g2,k2,v?{...p2,t:v}:null);return v?true:'已删除这个计划'}]);
     if(p)rows.push([p.t,g.title,!!p.d,v=>{setPlanText(g,k,{...p,d:v});save();render()},v=>{if(v===p.t)return '';setPlanText(g,k,v?{...p,t:v}:null);return v?true:'已删除这个计划'}]);
-    else if(g.level==='week'&&a<=e&&b>=w)rows.push([g.title,gRoot(g)!==g?gRoot(g).title:'周目标',!!g.done,v=>{g.done=v;g.u=now();save();render()},retitle(g)])}
+    else if(!p2&&g.level==='week'&&a<=e&&b>=w)rows.push([g.title,gRoot(g)!==g?gRoot(g).title:'周目标',!!g.done,v=>{g.done=v;g.u=now();save();render()},retitle(g)]);for(const r of rows.slice(n0))r.push(gCol(g))}
   box.hidden=!rows.length;if(!rows.length)return;box.textContent='';
   const h=elm('h2','',(w===monday(todayKey())?'本周':'这周')+'目标');h.append(elm('em','',rows.filter(r=>r[2]).length+' / '+rows.length));
-  const ul=elm('ul');for(const [t,s,d,fn,op] of rows){const li=elm('li',d?'is-done':''),c=elm('input','chk'),x=elm('button','t');c.type='checkbox';c.checked=d;c.setAttribute('aria-label',t);c.onchange=()=>fn(c.checked);x.type='button';x.title='点一下修改';x.onclick=()=>editInline(x.firstChild,t,op,200);x.append(elm('span','title',t),elm('span','meta',s));li.append(c,x);ul.append(li)}
+  const ul=elm('ul');for(const [t,s,d,fn,op,col] of rows){const li=elm('li',d?'is-done':''),c=elm('input','chk'),x=elm('button','t');c.type='checkbox';c.checked=d;c.setAttribute('aria-label',t);c.onchange=()=>fn(c.checked);x.type='button';x.title='点一下修改';x.onclick=()=>editInline(x.firstChild,t,op,200);x.append(elm('span','title',t),elm('span','meta',s));li.style.setProperty('--gc',col);li.append(c,x);ul.append(li)}
   box.append(h,ul)}
 const gDelReset=()=>{const b=$('gDel');b.dataset.arm='';b.textContent='删除'};
-let gLevelNow='life';
+let gLevelNow='life',gPick='',gPicked=false; // gPick: the colour chosen in the sheet, '' = like the goal above
+function gSwatches(){const par=gLevelNow!=='life'&&goalOf($('gParent').value),box=$('gSw');box.textContent='';
+  $('gSwL').textContent='颜色'+(gPick?'':par?'（跟随上级，点一个单独指定）':'（自动）');
+  for(const k of GKEYS){const b=elm('button','sw');b.type='button';b.style.background=GCOL[k];b.setAttribute('aria-pressed',k===gPick?'true':'false');b.setAttribute('aria-label',{pine:'松绿',blue:'灰蓝',plum:'梅紫',ochre:'赭黄',rose:'玫红',teal:'青',olive:'橄榄',clay:'陶土'}[k]);b.title=b.getAttribute('aria-label');
+    b.onclick=()=>{gPick=gPick===k?'':k;gPicked=true;gSwatches();$('gSw').children[GKEYS.indexOf(k)].focus()};box.append(b)}}
 // any goal of a higher level can be the parent, shown with its path
 function gFillParents(level,val){const sel=$('gParent');sel.textContent='';sel.append(new Option('不指定',''));
   const path=g=>{const out=[g.title];for(let x=goalOf(g.parent),i=0;x&&i<5;x=goalOf(x.parent),i++)out.unshift(x.title);return out.join(' › ')};
@@ -1855,9 +1890,11 @@ function openGoal(id,level,parent,year){const g=goalOf(id);if(id&&!g)return;clos
   $('goalTitle').textContent=(g?'修改':'添加')+(g||life?GLEVELS[gLevelNow]:'目标');$('gTitle').value=g?g.title:'';$('gNote').value=g&&g.note||'';
   $('gLevelBox').hidden=life||!!g;$('gParentBox').hidden=life;$('gParentBox').classList.toggle('full',!!g);$('gStartBox').hidden=$('gEndBox').hidden=life;$('gStart').disabled=$('gEnd').disabled=life;
   if(!life){$('gLevel').value=gLevelNow;gFillParents(gLevelNow,g?g.parent:parent);if(g){const [a,b]=gDates(g);$('gStart').value=a;$('gEnd').value=b}else gFillDates(gLevelNow)}
+  gPick=g&&GCOL[g.c]?g.c:'';gPicked=false;gSwatches();
   $('gDel').hidden=!g;$('gSave').textContent=g?'保存修改':'添加';
   $('goalSheet').hidden=false;$('scrim').hidden=false;if(!g)$('gTitle').focus()}
-$('gLevel').onchange=()=>{gLevelNow=$('gLevel').value;const keep=$('gParent').value;gFillParents(gLevelNow,goalOf(keep)&&GRANK.indexOf(goalOf(keep).level)<GRANK.indexOf(gLevelNow)?keep:goalOf(keep)?gRoot(goalOf(keep)).id:'');gFillDates(gLevelNow)};
+$('gLevel').onchange=()=>{gLevelNow=$('gLevel').value;const keep=$('gParent').value;gFillParents(gLevelNow,goalOf(keep)&&GRANK.indexOf(goalOf(keep).level)<GRANK.indexOf(gLevelNow)?keep:goalOf(keep)?gRoot(goalOf(keep)).id:'');gFillDates(gLevelNow);gSwatches()};
+$('gParent').onchange=()=>{if(!gPicked&&$('gParent').value)gPick='';gSwatches()};
 $('goalClose').onclick=()=>closeSheet();
 $('goalForm').addEventListener('submit',e=>{e.preventDefault();const title=$('gTitle').value.trim();if(!title)return;
   const life=gLevelNow==='life',a=$('gStart').value,b=$('gEnd').value;
@@ -1866,6 +1903,7 @@ $('goalForm').addEventListener('submit',e=>{e.preventDefault();const title=$('gT
   if(!g){if(goalEdit){closeSheet();toast('这个目标已经被删除');return}
     g={id:'g'+uid(),level:gLevelNow,period:'',parent:'',done:false,at:now()};goals.push(g)}
   g.title=title;g.note=$('gNote').value.trim();g.u=now();
+  if(gPick)g.c=gPick;else delete g.c;
   if(!life){g.start=a;g.end=b;g.period=gPeriod(g.level,a);g.parent=$('gParent').value}
   save();toast(goalEdit?'已保存':'已添加');closeSheet();render()});
 $('gDel').onclick=()=>{const b=$('gDel'),g=goalOf(goalEdit);if(!g)return;
@@ -2224,7 +2262,7 @@ function renderBoard(t){
       const pr=document.createElement('div');pr.className='bprog';const pc=fut?0:Math.round(done.length/items.length*100);
       pr.innerHTML='<span></span><span class="pbar"><i></i></span>';pr.firstChild.textContent=fut?items.length+' 项':pc+'%';pr.querySelector('i').style.width=pc+'%';card.append(pr);
       for(const x of items){const isD=done.includes(x.id);
-        const row=document.createElement('label');row.className='brow'+(isD?' is-done':'');row.title=x.title;
+        const row=document.createElement('label');row.className='brow cat-'+catOf(x)+(isD?' is-done':'');row.title=x.title;
         const cb=document.createElement('input');cb.type='checkbox';cb.checked=isD;cb.disabled=fut;cb.setAttribute('aria-label',dayName(k)+' '+x.title);cb.onchange=()=>toggle(x.id,k);
         const sp=document.createElement('span');sp.textContent=x.title;
         const rm=document.createElement('button');rm.type='button';rm.className='bx';rm.textContent='×';rm.setAttribute('aria-label',x.only?'删除这个单次事项':'从这天移出');

@@ -806,7 +806,7 @@ html.locked{overflow:hidden}
 .gyear:not([data-y=life]) :is(.gb,.inl,textarea,button,input){scroll-margin-top:calc(var(--tbh,52px) + var(--lifeh,0px) + 12px)}
 @media (max-height:520px){.gyear[data-y=life]{position:static}#goalPage{--lifeh:0px!important}}
 /* phone keyboard open: give the row being written the whole screen */
-@media (max-width:999px){#goalPage:has(.gyear:not([data-y=life]) :is(.typing,.inl)) .gyear[data-y=life]{position:static}}
+@media (max-width:999px){#goalPage:not(.side):has(.gyear:not([data-y=life]) :is(.typing,.inl)) .gyear[data-y=life]{position:static}}
 .inl{width:100%;min-width:0;font:500 13px/1.35 var(--f-body);color:var(--fg);border:0;border-radius:4px;padding:3px 6px;margin:-3px -6px;background:#fff;box-shadow:0 0 0 1.5px var(--accent),0 0 0 4px var(--accent-soft);outline:none!important}
 .addr .inl{margin:0}
 #wkGoals .t{cursor:text}
@@ -920,6 +920,28 @@ tr.drag .gd{color:var(--accent);font-weight:600}
 .birth{display:block;margin:1px auto 0;border:0;background:none;padding:1px 6px;font:400 11px/1.4 var(--f-body);color:var(--muted);cursor:pointer;border-radius:4px}.birth:hover{background:rgba(38,40,36,.06);color:var(--fg)}
 .birth.ask{color:var(--accent);font-weight:500}
 .gt .birthin{display:block;width:76px;margin:2px auto 0;padding:1px 4px;text-align:center;font-weight:500}
+/* two panes: life goals | years */
+.gleft,.gright{display:contents}.gsplit{display:none}
+.side #gTables{display:grid;grid-template-columns:calc(var(--gl,40%) - 9px) 18px minmax(0,1fr);gap:0;align-items:stretch}
+.side .gleft,.side .gright{display:flex;flex-direction:column;gap:22px;min-width:0;container-type:inline-size}
+.side.noleft #gTables{grid-template-columns:minmax(0,1fr)}.side.noleft :is(.gleft,.gsplit){display:none}
+.side .gyear[data-y=life]{box-shadow:none;padding:6px 0 0;margin-block:0}
+.side .gyear[data-y=life] .gwrap{max-height:calc(100vh - 80px);max-height:calc(100svh - 80px)}
+.side .gright{padding-top:4px}
+@media (max-width:999px){.side .gyear[data-y=life] .gwrap{max-height:calc(100svh - 150px)}}
+.side.fit .gt:not(.yr){min-width:calc(var(--nw) + var(--n)*5.5px)}
+@container (max-width:830px){
+  .side.fit .gt:not(.yr) th.sub{overflow:visible;font-size:0;border-right-color:transparent;height:15px}.side.fit .gt:not(.yr) th.sub:nth-child(4n+1){font-size:9px;text-align:left;text-indent:1px}
+  .side.fit .gt:not(.yr) :is(th.sub:nth-last-child(-n+2),th.mo:last-child){overflow:hidden}
+  .side.fit .gt:not(.yr) th.sub:nth-last-child(-n+2){font-size:0}
+  .side.fit .gt:not(.yr) td.w{border-right-color:rgba(38,40,36,.045)}.side.fit .gt:not(.yr) th.mo{font-size:10.5px}
+}
+.side .gsplit{display:block;position:relative;cursor:ew-resize;touch-action:none;outline:none}
+.gsplit::before{content:"";position:sticky;display:block;top:calc(50vh - 24px);width:4px;height:48px;margin:0 auto;border-radius:2px;background:var(--line-2);transition:background .15s}
+.gsplit::after{content:"";position:absolute;top:6px;bottom:0;left:50%;width:1px;margin-left:-.5px;background:var(--line);z-index:-1}
+.gsplit:hover::before,.gsplit.on::before,.gsplit:focus-visible::before{background:var(--accent)}
+.splitting,.splitting *{cursor:ew-resize!important;user-select:none;-webkit-user-select:none}
+@media (min-width:1000px){#goalPage.side{padding-bottom:20px}}
 /* below the desktop layout every page uses the whole width */
 @media (max-width:999px){.wrap{max-width:none;width:100%}}
 @media (min-width:600px) and (max-width:999px){.wrap{padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}}
@@ -1078,7 +1100,7 @@ tr.drag .gd{color:var(--accent);font-weight:600}
 <main class="wrap" id="goalPage" hidden>
   <div class="topbar"><button class="back" id="goalBack" type="button">‹ 返回</button><h1><span class="sr">目标：</span><button class="fold" id="gLife" type="button">人生目标</button></h1><button class="mini ghost" id="gMore10" type="button">＋ 10 年</button><div class="seg" id="gTabs"><button type="button" data-v="wide">展开</button><button type="button" data-v="fit">全年</button></div><button class="ylink" id="gToday" type="button" style="margin:0">本周</button></div>
   <div id="gTables"></div>
-  <p class="note">人生目标按年份排，下面每个年度一张表按周排。点文本框或空着的周直接写，回车保存，Tab 到下一格；拖文本框移位，拖两端改长短；上下拖目标名字调整顺序（手机上先按住再拖）。「展开」时每个目标有两行：上面一行写阶段，下面一行写每周具体做什么。「⋯」里可以设日期、上级目标和删除。</p>
+  <p class="note" id="gNote">人生目标按年份排，下面每个年度一张表按周排。点文本框或空着的周直接写，回车保存，Tab 到下一格；拖文本框移位，拖两端改长短；上下拖目标名字调整顺序（手机上先按住再拖）。「展开」时每个目标有两行：上面一行写阶段，下面一行写每周具体做什么。「⋯」里可以设日期、上级目标和删除。</p>
 </main>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1595,7 +1617,7 @@ function renderGoals(){
   if(gEdit&&gEdit.el.isConnected)return;
   if($('goalPage').hidden)return;
   if(gDrag||gSize||(gRow&&gRow.live))return;
-  gColors();
+  gColors();sideBySide();
   try{localStorage.setItem('routine.gopen',JSON.stringify(gOpen))}catch(_){} // which years are folded, kept for next time
   const el=elm,t=todayKey(),nowW=monday(t),thisY=weekYear(nowW);
   $('goalPage').classList.toggle('fit',gFit);
@@ -1611,7 +1633,7 @@ function renderGoals(){
   const lives=goals.filter(g=>g.level==='life').sort((a,b)=>(a.done?1:0)-(b.done?1:0)||gOrd(a)-gOrd(b));
   const L=el('section','gyear'),LY=lifeYears(),ty=String(new Date().getFullYear());L.dataset.y='life';
   const lOpen=gOpen.life!==false;$('gLife').setAttribute('aria-expanded',lOpen?'true':'false');$('gLife').title=lOpen?'收起':'展开';$('gMore10').hidden=!lOpen;
-  if(lOpen)box.append(L);
+  const left=el('div','gleft'),right=el('div','gright');$('goalPage').classList.toggle('noleft',!lOpen);if(lOpen)left.append(L);box.append(left,splitBar(),right);
   const cells4=(tr,g,cols,cls,tip,y)=>{const m={};for(const w of cols){const c=el('td','w'+cls(w)),x=btn('wp','＋',()=>{if(now()-gDragged>250)editPlan(g.id,w,y)});c.dataset.g=g.id;c.dataset.w=w;x.tabIndex=-1;x.title=tip(w)+'，点一下写计划';x.setAttribute('aria-label',g.title+'，'+x.title);c.append(x);m[w]=c;tr.append(c)}return m};
   if(lOpen){const wrap=el('div','gwrap'),T=el('table','gt yr');wrap.dataset.y='life';T.style.setProperty('--n',LY.length);
     const cg=el('colgroup');cg.append(el('col','c1'));for(let i=0;i<LY.length;i++)cg.append(el('col'));T.append(cg);
@@ -1642,7 +1664,7 @@ function renderGoals(){
     const sec=el('section','gyear'),top=el('div','gsec'),h=el('h2'),f=btn('fold',y+' 年',()=>{gOpen[y]=!open;gScroll=false;renderGoals()});f.setAttribute('aria-expanded',open?'true':'false');h.append(f);
     const plans=[...set].flatMap(g=>[...Object.entries(g.plan||{}),...Object.entries(g.plan2||{})].filter(([w])=>weekYear(w)===y).map(e=>e[1]));
     top.append(h,el('p','',[W.length+' 周',set.size&&'目标 '+[...set].filter(g=>g.done).length+' / '+set.size,plans.length&&'周计划 '+plans.filter(p=>p.d).length+' / '+plans.length].filter(Boolean).join(' · ')));
-    sec.append(top);sec.dataset.y=y;box.append(sec);if(!open)continue;
+    sec.append(top);sec.dataset.y=y;right.append(sec);if(!open)continue;
     const wrap=el('div','gwrap'),T=el('table','gt');wrap.dataset.y=y;T.style.setProperty('--n',W.length);
     const cg=el('colgroup');cg.append(el('col','c1'));for(let i=0;i<W.length;i++)cg.append(el('col'));T.append(cg);
     const H=el('thead'),r1=el('tr'),r2=el('tr'),h1=el('th','h1 stick','目标');h1.rowSpan=2;r1.append(h1);
@@ -1673,11 +1695,27 @@ function renderGoals(){
     // keep the sideways position, or bring this week into view on arrival
     const i=W.indexOf(nowW),c1=h1.offsetWidth;
     wrap.scrollLeft=gScroll?(i>=0?(T.offsetWidth-c1)/W.length*(i-1):0):keep[y]||0}
-  box.append(btn('mini ghost gmore','＋ '+(list[list.length-1]+1)+' 年',()=>{gYears=list[list.length-1]-thisY;gScroll=false;renderGoals()}));
+  right.append(btn('mini ghost gmore','＋ '+(list[list.length-1]+1)+' 年',()=>{gYears=list[list.length-1]-thisY;gScroll=false;renderGoals()}));
+  right.append(gNoteEl); // the hint ends the right pane, so the left one can stay put to the very end
   pinSize();fitText();box.style.minHeight='';gScroll=false;
 }
+/* life goals on the left and the years on the right when there is room for both; one above the other when there isn't */
+const gNoteEl=$('gNote');let gSplit=40;try{gSplit=+localStorage.getItem('routine.gsplit')||40}catch(_){}
+function sideBySide(){const p=$('goalPage'),was=p.classList.contains('side'),on=$('gTables').offsetWidth>=720;p.classList.toggle('side',on);p.style.setProperty('--gl',gSplit+'%');return on!==was}
+function reflowGoals(){if($('goalPage').hidden)return;if(sideBySide())renderGoals();pinSize();fitText()}
+function splitBar(){const b=elm('div','gsplit'),set=(v,keep)=>{gSplit=Math.round(Math.max(18,Math.min(75,v))*10)/10;$('goalPage').style.setProperty('--gl',gSplit+'%');if(keep){try{localStorage.setItem('routine.gsplit',gSplit)}catch(_){}pinSize();fitText()}};
+  b.tabIndex=0;b.setAttribute('role','separator');b.setAttribute('aria-orientation','vertical');b.setAttribute('aria-label','左右两栏的宽度');b.title='左右拖动调整两栏宽度，双击恢复默认';
+  b.onpointerdown=e=>{if(e.button>0||gSize||gDrag||gRow)return;e.preventDefault();if(gEdit)gEdit.end(true,true);const v0=gSplit,x0=e.clientX,W=$('gTables').offsetWidth,ac=new AbortController(),o={signal:ac.signal};
+    gSize={split:true};try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');document.body.classList.add('splitting');
+    const end=v=>{ac.abort();gSize=null;b.classList.remove('on');document.body.classList.remove('splitting');set(v,true);render()};
+    document.addEventListener('pointermove',m=>{if(m.pointerId===e.pointerId)set(v0+(m.clientX-x0)/W*100)},o);
+    document.addEventListener('pointerup',m=>{if(m.pointerId===e.pointerId)end(gSplit)},o);document.addEventListener('pointercancel',m=>{if(m.pointerId===e.pointerId)end(v0)},o);
+    document.addEventListener('keydown',k=>{if(k.key==='Escape')end(v0)},o)};
+  b.ondblclick=()=>set(40,true);
+  b.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();set(gSplit+(e.key==='ArrowRight'?2:-2),true)}};
+  return b}
 // how much of the top is taken by the title and the pinned life goals
-function pinSize(){const p=$('goalPage'),l=p.querySelector('.gyear[data-y=life]');if(p.hidden)return;p.style.setProperty('--tbh',p.querySelector('.topbar').offsetHeight+'px');p.style.setProperty('--lifeh',(l?l.offsetHeight:0)+'px')}
+function pinSize(){const p=$('goalPage'),l=p.querySelector('.gyear[data-y=life]');if(p.hidden)return;p.style.setProperty('--tbh',p.querySelector('.topbar').offsetHeight+'px');p.style.setProperty('--lifeh',(l&&!p.classList.contains('side')?l.offsetHeight:0)+'px')}
 // full-year view: find room for the text of every box that is too short for it
 const gInk=document.createElement('canvas').getContext('2d');
 function fitText(){
@@ -1696,14 +1734,14 @@ function fitText(){
       if(el.classList.contains('bare')||(inner>=33&&n*1.1<=inner*2))return;
       const cols=Math.max(1,Math.floor((w-1)/12)),need=Math.ceil(n*1.08/cols)+(cols>1?11:0),fits=r=>r>=30&&n*1.12<=r*2;
       let side=fits(R)?1:fits(L)?-1:0;
-      if(!side){if(inner>=44)return;if(need>112&&Math.max(L,R)>=60)side=R>=L?1:-1}
+      if(!side){if(inner>=44)return;if(need>112&&Math.max(L,R)>=60||w<11&&Math.max(L,R)>=22)side=R>=L?1:-1;else if(w<11){el.classList.add('out');return}}
       if(side){const r=side>0?R:L,W=Math.min(n+2,r),o=elm('div','go'+(el.classList.contains('ok')?' ok':''));o.append(elm('span','',s));o.title=el.title;o.style.width=W+'px';o.style.left=(side>0?w+4:-W-4)+'px';
         if(side<0)o.style.justifyContent='flex-end';else from=x2+W+6;
         o.onclick=()=>el.click();el.classList.add('out');td.append(o);return}
       const h=Math.min(112,need);let c=s;if(need>112){while(c.length>1&&tw(c+'…')*1.08/cols+(cols>1?11:0)>112)c=c.slice(0,-1);c+='…'}
       gl.textContent=c;gl.classList.add('v');gl.style.height=h+'px';td.style.height=h+10+'px'})}
 }
-let gFitT;addEventListener('resize',()=>{clearTimeout(gFitT);gFitT=setTimeout(()=>{pinSize();fitText()},120)});
+let gFitT;addEventListener('resize',()=>{clearTimeout(gFitT);gFitT=setTimeout(reflowGoals,120)});
 if(document.fonts)document.fonts.ready.then(()=>fitText());
 $('gTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gFit=b.dataset.v==='fit';try{localStorage.setItem('routine.gfit',gFit?'1':'0')}catch(_){}gScroll=true;renderGoals()});
 $('gLife').onclick=()=>{const o=gOpen.life===false;gOpen.life=o;renderGoals()};
@@ -1840,8 +1878,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&gDrag)dragEnd(null,
    Pulled down to its full content it grows with the content again; a double click brings back the usual height. */
 let gSize=null,gHeights={};try{gHeights=JSON.parse(localStorage.getItem('routine.gheight')||'{}')||{}}catch(_){}
 const FULL=99999,natural=w=>w.querySelector('table').offsetHeight+w.offsetHeight-w.clientHeight;
-function setHeight(w){const h=gHeights[w.dataset.y];w.style.maxHeight=h?w.dataset.y==='life'?'min('+h+'px,72vh)':h>=FULL?'none':h+'px':'';w.style.overflowY=h&&h<FULL?'auto':''}
-function saveHeight(w,h){const y=w.dataset.y;if(h==null)delete gHeights[y];else gHeights[y]=h>=natural(w)-4?FULL:Math.round(Math.max(110,h));
+const atSide=()=>$('goalPage').classList.contains('side'),hKey=w=>w.dataset.y==='life'&&atSide()?'lifeSide':w.dataset.y;
+function setHeight(w){const h=gHeights[hKey(w)];w.style.maxHeight=h?w.dataset.y==='life'?'min('+h+'px,'+(atSide()?'calc(100vh - 80px)':'72vh')+')':h>=FULL?'none':h+'px':'';w.style.overflowY=h&&h<FULL?'auto':''}
+function saveHeight(w,h){const y=hKey(w);if(h==null)delete gHeights[y];else gHeights[y]=h>=natural(w)-4?FULL:Math.round(Math.max(110,h));
   try{localStorage.setItem('routine.gheight',JSON.stringify(gHeights))}catch(_){}setHeight(w);pinSize()}
 function sizeBar(w){const b=elm('div','gsize'),step=d=>saveHeight(w,w.offsetHeight+d);setHeight(w);
   b.tabIndex=0;b.setAttribute('role','separator');b.setAttribute('aria-orientation','horizontal');b.setAttribute('aria-label',(w.dataset.y==='life'?'人生目标':w.dataset.y+' 年')+'表格的高度');b.title='上下拖动调整表格高度，双击恢复默认';
@@ -1849,9 +1888,9 @@ function sizeBar(w){const b=elm('div','gsize'),step=d=>saveHeight(w,w.offsetHeig
   b.ondblclick=()=>saveHeight(w,null);
   b.onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();step(e.key==='ArrowDown'?24:-24)}};
   w.after(b)}
-document.addEventListener('pointermove',e=>{const D=gSize;if(!D||e.pointerId!==D.pid)return;const d=e.clientY-D.y0;if(!D.moved&&Math.abs(d)<3)return;D.moved=true;
-  D.h=Math.max(110,Math.min(natural(D.w),D.h0+d));if(D.w.dataset.y==='life')D.h=Math.min(D.h,innerHeight*.72);D.w.style.overflowY='auto';D.w.style.maxHeight=D.h+'px'});
-function sizeEnd(e,ok){const D=gSize;if(!D||(e&&e.pointerId!==D.pid))return;gSize=null;D.b.classList.remove('on');document.body.classList.remove('sizing');if(ok&&D.moved)saveHeight(D.w,D.h);else setHeight(D.w);render()}
+document.addEventListener('pointermove',e=>{const D=gSize;if(!D||D.split||e.pointerId!==D.pid)return;const d=e.clientY-D.y0;if(!D.moved&&Math.abs(d)<3)return;D.moved=true;
+  D.h=Math.max(110,Math.min(natural(D.w),D.h0+d));if(D.w.dataset.y==='life')D.h=Math.min(D.h,atSide()?innerHeight-80:innerHeight*.72);D.w.style.overflowY='auto';D.w.style.maxHeight=D.h+'px'});
+function sizeEnd(e,ok){const D=gSize;if(!D||D.split||(e&&e.pointerId!==D.pid))return;gSize=null;D.b.classList.remove('on');document.body.classList.remove('sizing');if(ok&&D.moved)saveHeight(D.w,D.h);else setHeight(D.w);render()}
 document.addEventListener('pointerup',e=>sizeEnd(e,true));document.addEventListener('pointercancel',e=>sizeEnd(e,false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&gSize)sizeEnd(null,false)});
 /* drag a goal's name up or down to change the order; it moves among the goals of the same level, with everything under it.
@@ -1877,7 +1916,7 @@ function rowMove(){const D=gRow,B=D.sibs.map(r=>[r.getBoundingClientRect().top,b
   const same=D.pos===D.pos0,own=D.tr.getBoundingClientRect().top,y=same?own:D.pos<B.length&&D.pos<D.pos0?B[D.pos][0]:B[D.pos-1][1];
   D.line.style.top=y-D.wrap.getBoundingClientRect().top+D.wrap.scrollTop-1+'px';D.line.hidden=same}
 function rowScroll(){const D=gRow;if(!D||!D.live)return;const r=D.wrap.getBoundingClientRect(),inner=D.wrap.scrollHeight>D.wrap.clientHeight+2,life=D.wrap.dataset.y==='life',l=document.querySelector('.gyear[data-y=life]'),
-    lim=Math.max(0,l?l.getBoundingClientRect().bottom:0,document.querySelector('#goalPage .topbar').getBoundingClientRect().bottom)+24,low=innerHeight-(innerWidth<1000?110:40),
+    lim=Math.max(0,l&&!atSide()?l.getBoundingClientRect().bottom:0,document.querySelector('#goalPage .topbar').getBoundingClientRect().bottom)+24,low=innerHeight-(innerWidth<1000?110:40),
     top=life?r.top+60:inner?Math.max(lim,r.top+70):lim,bot=life?r.bottom-24:inner?Math.min(low,r.bottom-24):low,d=D.y<top?-7:D.y>bot?7:0;
   if(d&&Math.abs(D.y-D.y0)>8){const s=D.wrap.scrollTop;if(inner)D.wrap.scrollTop+=d;if(!life&&D.wrap.scrollTop===s&&(d<0?r.top<lim:r.bottom>low))window.scrollBy(0,d);rowMove()}
   requestAnimationFrame(rowScroll)}
@@ -2372,7 +2411,7 @@ $('addBtn').onclick=()=>{const p=document.body.dataset.page;if(p==='goals')addGo
 function setSide(slim){document.documentElement.classList.toggle('slim',slim);const b=$('sideBtn');b.title=slim?'展开侧栏 (B)':'收起侧栏 (B)';b.setAttribute('aria-label',slim?'展开侧栏':'收起侧栏');b.setAttribute('aria-expanded',!slim);
   for(const x of document.querySelectorAll('.bar-bottom .btn'))if(slim)x.title=x.textContent.trim().replace(/\d+$/,'');else x.removeAttribute('title')}
 let slim=false;try{slim=localStorage.getItem('routine.side')==='slim'}catch(_){}setSide(slim);
-$('sideBtn').onclick=()=>{slim=!slim;setSide(slim);try{setTimeout(fitText,250);localStorage.setItem('routine.side',slim?'slim':'')}catch(_){}};
+$('sideBtn').onclick=()=>{slim=!slim;setSide(slim);try{setTimeout(reflowGoals,250);localStorage.setItem('routine.side',slim?'slim':'')}catch(_){}};
 $('moreBtn').onclick=()=>{closeSheet();$('moreSheet').hidden=false;$('scrim').hidden=false};$('moreClose').onclick=()=>closeSheet();$('keyClose').onclick=()=>closeSheet();
 // while a sheet is open the page behind it can't be reached; closing puts the focus back where it was
 let lastFocus=null,wasOpen=false;

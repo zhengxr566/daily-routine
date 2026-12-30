@@ -20,8 +20,8 @@
   --bg:#FBFAF7; --bg-glow:#FBFAF7; --surface:#FFFFFF; --surface-2:#F3F1EC; --fg:#1F2421; --muted:#706F69; --line:rgba(38,40,36,.08); --line-2:rgba(38,40,36,.18);
   --accent:#24594B; --accent-2:#4B8A76; --accent-soft:rgba(36,89,75,.09); --on-accent:#FFFFFF; --today:#A9573F;
   --sun:#B59A6A; --dusk:#8A8F98; --done:#96958D; --danger:#A8423A; --warn-soft:#F9F0DD; --warn:#7C5C1C;
-  --c-life:#528770; --c-work:#5A7EA1; --c-research:#886F98; --c-hobby:#91754B;
-  --c-life-bg:#EEF7F2; --c-work-bg:#EFF5FB; --c-research-bg:#F7F2FA; --c-hobby-bg:#F8F3EC;
+  --c-life:#357855; --c-work:#467EB6; --c-research:#78579B; --c-hobby:#C57B45;
+  --c-life-bg:#EBF7EF; --c-work-bg:#EBF5FF; --c-research-bg:#F6F1FD; --c-hobby-bg:#FDF1E9;
   --h0:#EDEBE5; --h1:#DCE9E0; --h2:#A8CBB9; --h3:#5C9581; --h4:#24594B;
   --sh-1:0 0 0 1px rgba(15,15,15,.08);
   --sh-card:0 0 0 1px rgba(15,15,15,.08),0 2px 4px rgba(15,15,15,.08);
@@ -820,7 +820,7 @@ html.locked{overflow:hidden}
 .gb:hover{filter:brightness(1.08)}
 .gb:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .gb .gl{position:sticky;left:calc(var(--nw) + 2px);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;padding:0 6px;max-width:100%}
-.gb.bare{background:color-mix(in srgb,var(--gc,var(--g0)) 15%,#fff);color:color-mix(in srgb,var(--gc,var(--g0)) 75%,#fff)}
+.gb.bare{background:color-mix(in srgb,var(--gc,var(--g0)) 17%,#fff);color:color-mix(in srgb,var(--gc,var(--g0)) 75%,#fff)}
 .gb.bare .gl{font-weight:400}
 .gb.ok{background:color-mix(in srgb,var(--gc,var(--g0)) 24%,#fff);color:color-mix(in srgb,var(--gc,var(--g0)) 80%,#000)}
 .gb.ok .gl{opacity:.75}
@@ -955,7 +955,7 @@ tr.drag .gd{color:var(--accent);font-weight:600}
 #goalPage:not(.fit) .gt:not(.yr) td.w{height:25px}#goalPage:not(.fit) .gt:not(.yr) tr.two td.w{height:35px}
 .gt tr.l2 td.w{border-top:1px dashed var(--line)}
 .gt tr.l2 td.w.on{background:color-mix(in srgb,var(--gc) 3%,transparent)}
-.l2 .gb:not(.typing){background:color-mix(in srgb,var(--gc) 17%,#fff);color:color-mix(in srgb,var(--gc) 82%,#000)}
+.l2 .gb:not(.typing){background:color-mix(in srgb,var(--gc) 20%,#fff);color:color-mix(in srgb,var(--gc) 82%,#000)}
 .l2 .gb.ok:not(.typing){background:color-mix(in srgb,var(--gc) 7%,#fff);color:color-mix(in srgb,var(--gc) 65%,#777)}
 .gt:not(.yr) tr:not(.two) .gb .gl{-webkit-line-clamp:1}
 /* goals: drag the name to reorder */
@@ -1100,7 +1100,7 @@ tr.drag .gd{color:var(--accent);font-weight:600}
 <main class="wrap" id="goalPage" hidden>
   <div class="topbar"><button class="back" id="goalBack" type="button">‹ 返回</button><h1><span class="sr">目标：</span><button class="fold" id="gLife" type="button">人生目标</button></h1><button class="mini ghost" id="gMore10" type="button">＋ 10 年</button><div class="seg" id="gTabs"><button type="button" data-v="wide">展开</button><button type="button" data-v="fit">全年</button></div><button class="ylink" id="gToday" type="button" style="margin:0">本周</button></div>
   <div id="gTables"></div>
-  <p class="note" id="gNote">人生目标按年份排，下面每个年度一张表按周排。点文本框或空着的周直接写，回车保存，Tab 到下一格；拖文本框移位，拖两端改长短；上下拖目标名字调整顺序（手机上先按住再拖）。「展开」时每个目标有两行：上面一行写阶段，下面一行写每周具体做什么。「⋯」里可以设日期、上级目标和删除。</p>
+  <p class="note" id="gNote">人生目标按年份排，每个年度一张表按周排。点文本框或空着的周直接写，回车保存，Tab 到下一格；拖文本框移位，拖两端改长短；上下拖目标名字调整顺序（手机上先按住再拖）。「展开」时每个目标有两行：上面一行写阶段，下面一行写每周具体做什么。「⋯」里可以设日期、上级目标和删除。</p>
 </main>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1250,7 +1250,7 @@ const PERIODS=[{k:'am',name:'早晨',c:'var(--sun)'},{k:'day',name:'白天',c:'v
 const PNAME={am:'早晨',day:'白天',pm:'晚上'};
 const BUILTIN_CATS=[{k:'life',name:'生活习惯'},{k:'work',name:'工作'},{k:'research',name:'研究'},{k:'hobby',name:'兴趣'}];
 // colours a new category can use (text colour, light background)
-const PALETTE={red:['#9F6A6B','#FCF1F1'],yellow:['#847B4B','#F6F4EC'],pink:['#986A84','#FAF1F6'],brown:['#9C6E57','#FBF2EE'],gray:['#7B7A75','#F2F2EF'],green:['#528770','#EEF7F2'],blue:['#5A7EA1','#EFF5FB'],purple:['#886F98','#F7F2FA'],orange:['#91754B','#F8F3EC']};
+const PALETTE={red:['#AE5655','#FFEFEE'],yellow:['#B69C4B','#F7F3E7'],pink:['#BE6F96','#FDEFF5'],brown:['#76513C','#FEF0EA'],gray:['#7B7A75','#F2F2EF'],green:['#357855','#EBF7EF'],blue:['#467EB6','#EBF5FF'],purple:['#78579B','#F6F1FD'],orange:['#C57B45','#FDF1E9']};
 const PKEYS=Object.keys(PALETTE);
 let CATS=[...BUILTIN_CATS], CNAME=Object.fromEntries(CATS.map(c=>[c.k,c.name])), catSig='';
 const catOf=x=>CNAME[x&&x.cat]?x.cat:'life';
@@ -1609,7 +1609,7 @@ const elm=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className
 const gOrd=g=>typeof g.o==='number'?g.o:g.at||0;
 // a goal's colour: its own, or else the one of the goal above it, or else green. Life goals and the goals right below them get the least used one
 // ten hues at one lightness and one strength, so they read as a set
-const GCOL={pine:'#4F7D69',slate:'#557593',bronze:'#826F48',mauve:'#7B688D',teal:'#447C84',rosewood:'#916364',olive:'#697851',indigo:'#696E95',clay:'#8F6752',plum:'#8B647A'},GKEYS=Object.keys(GCOL);
+const GCOL={pine:'#205C47',clay:'#AD6350',slate:'#5776B2',mauve:'#71447A',olive:'#5A8143',plum:'#9A5D8A',teal:'#007A84',indigo:'#304F84',bronze:'#866214',rosewood:'#8A4140'},GKEYS=Object.keys(GCOL);
 function gColors(){const top=goals.filter(g=>{const p=goalOf(g.parent);return !p||p.level==='life'}),n={};for(const g of top)if(GCOL[g.hue])n[g.hue]=(n[g.hue]||0)+1;
   for(const g of top.filter(g=>!GCOL[g.hue]).sort((a,b)=>(a.level==='life'?0:1)-(b.level==='life'?0:1)||(a.at||0)-(b.at||0)||(a.id<b.id?-1:1))){g.hue=GKEYS.reduce((x,k)=>(n[k]||0)<(n[x]||0)?k:x);n[g.hue]=(n[g.hue]||0)+1}}
 const gCol=g=>{for(let x=g,i=0;x&&i<6;x=goalOf(x.parent),i++)if(GCOL[x.hue])return GCOL[x.hue];return GCOL.pine};
@@ -1951,7 +1951,7 @@ const gDelReset=()=>{const b=$('gDel');b.dataset.arm='';b.textContent='删除'};
 let gLevelNow='life',gPick='',gPicked=false; // gPick: the colour chosen in the sheet, '' = like the goal above
 function gSwatches(){const par=gLevelNow!=='life'&&goalOf($('gParent').value),box=$('gSw');box.textContent='';
   $('gSwL').textContent='颜色'+(gPick?'':par&&par.level!=='life'?'（跟随上级，点一个单独指定）':'（自动）');
-  for(const k of GKEYS){const b=elm('button','sw');b.type='button';b.style.background=GCOL[k];b.setAttribute('aria-pressed',k===gPick?'true':'false');b.setAttribute('aria-label',{pine:'松绿',slate:'灰蓝',bronze:'古铜',mauve:'灰紫',rosewood:'豆沙',teal:'黛青',clay:'陶土',indigo:'靛灰',olive:'橄榄',plum:'梅子'}[k]);b.title=b.getAttribute('aria-label');
+  for(const k of GKEYS){const b=elm('button','sw');b.type='button';b.style.background=GCOL[k];b.setAttribute('aria-pressed',k===gPick?'true':'false');b.setAttribute('aria-label',{pine:'墨绿',slate:'天蓝',bronze:'赭黄',mauve:'紫',rosewood:'砖红',teal:'青',clay:'橙棕',indigo:'藏青',olive:'草绿',plum:'玫红'}[k]);b.title=b.getAttribute('aria-label');
     b.onclick=()=>{gPick=gPick===k?'':k;gPicked=true;gSwatches();$('gSw').children[GKEYS.indexOf(k)].focus()};box.append(b)}}
 // any goal of a higher level can be the parent, shown with its path
 function gFillParents(level,val){const sel=$('gParent');sel.textContent='';sel.append(new Option('不指定',''));

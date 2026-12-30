@@ -792,7 +792,7 @@ html.locked{overflow:hidden}
 .gwrap{isolation:isolate}
 .gb,.inl{scroll-margin:70px 0 96px}
 /* life goals stay pinned under the title while the years scroll by; a long list scrolls inside */
-.gyear[data-y=life]{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--tbh,52px) - 1px);z-index:5;background:var(--bg);padding:6px 0 10px;margin-block:-6px -10px;box-shadow:0 10px 10px -10px rgba(36,38,31,.22)}
+.gyear[data-y=life]{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--tbh,52px) - 1px);z-index:5;background:var(--bg);padding:2px 0 10px;margin-block:-2px -10px;box-shadow:0 10px 10px -10px rgba(36,38,31,.22)}
 .gyear[data-y=life] .gwrap{max-height:38vh;max-height:38svh;overflow-y:auto}
 .gyear[data-y=life] thead{position:sticky;top:0;z-index:5}
 .gyear:not([data-y=life]){scroll-margin-top:calc(var(--tbh,52px) + var(--lifeh,0px) + 12px)}
@@ -908,6 +908,46 @@ tr.drag .gd{color:var(--accent);font-weight:600}
   #wBoardBox .bcol.ew>.bpick{left:8px;right:auto;width:calc(100% - 16px);text-align:left}
 }
 @media (max-width:999px){.inl{font-size:16px}}
+/* goals: drag the name to reorder */
+.gt tr[data-id] td.stick{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.gt td.stick .inl{user-select:text;-webkit-user-select:text}
+.gt tr[data-id] td.stick::before{content:"";position:absolute;left:2px;top:50%;width:4px;height:14px;margin-top:-7px;background:radial-gradient(circle,var(--muted) 1px,transparent 1.2px) 0 0/4px 5px;opacity:0;transition:opacity .15s}
+.gt tr[data-id]:hover td.stick::before{opacity:.8}
+@media (hover:none){.gt tr[data-id] td.stick::before{opacity:.45}}
+.gt tr.lift{opacity:.45}.gt tr.lift td.stick{background:var(--accent-soft)}
+.gline{position:absolute;left:0;height:3px;border-radius:2px;background:var(--today);z-index:4;pointer-events:none}
+.sorting,.sorting *{cursor:grabbing!important}
+/* ===== one slim line at the top of every page ===== */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap,#weekPage{padding-top:8px}
+.topbar{margin-top:0;margin-bottom:-6px;padding-block:5px;min-height:42px;flex-wrap:wrap;gap:4px 10px}
+.topbar h1{font-size:20px;line-height:1.3}
+.topbar .back{padding-block:4px}
+.topbar .fold{border:0;background:none;padding:0;font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;display:flex;align-items:center;gap:6px;border-radius:4px;white-space:nowrap}
+.topbar .fold::after{content:"";width:6px;height:6px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);margin-left:4px;transition:transform .2s var(--ease)}
+.topbar .fold[aria-expanded="true"]::after{transform:translateY(-2px) rotate(45deg)}
+#goalPage .topbar h1{flex:none}
+#gHint{margin:0;flex:1;min-width:0;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yline{display:flex;align-items:center;justify-content:space-between;gap:4px 16px;flex-wrap:wrap}.yline .legend{margin-left:auto}
+.whead{top:calc(env(safe-area-inset-top,0px) + 41px)}
+@media (max-width:999px){
+  #goalPage .topbar{flex-wrap:nowrap;gap:8px}
+  .topbar .yearbar,.topbar .calbar{flex:0 0 100%;min-width:0;box-sizing:border-box;flex-wrap:nowrap}
+  .whead{top:calc(env(safe-area-inset-top,0px) + 70px)}
+  .topbar .yearbar select{max-width:42%}
+}
+#goalPage .topbar button{white-space:nowrap;flex:none}
+@media (max-width:480px){#gHint{font-size:0}}
+@media (max-width:372px){#goalPage .topbar{flex-wrap:wrap}#gHint{display:none}#goalPage .topbar h1{flex:1 0 100%}}
+@media (min-width:1000px) and (max-width:1120px){#weekPage .topbar .wstats{flex-wrap:nowrap}#weekPage .wstats span:last-child{display:none}}
+@media (min-width:1000px){
+  .bdow{top:calc(env(safe-area-inset-top,0px) + 41px)}
+  .bar-bottom{padding-top:12px!important}
+  #mainPage{padding-top:12px}
+  #yearPage .topbar h1{flex:none}.topbar .yearbar{flex:1}
+  #weekPage .topbar .calbar{display:contents}
+  #weekPage .calbar b{flex:none;order:1;margin-left:6px}#weekPage .topbar .wstats{order:2}#weekPage .calbar>:not(b){order:3}
+}
 @media (max-width:360px){.pick h1{font-size:26px}.dial{width:78px;height:78px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -941,12 +981,11 @@ tr.drag .gd{color:var(--accent);font-weight:600}
 
 <!-- ============ page: week calendar ============ -->
 <main class="wrap" id="weekPage" hidden>
-  <div class="topbar"><button class="back" id="weekBack" type="button">‹ 返回</button><h1>周视图</h1><div class="wstats" id="wStats"></div></div>
-  <div class="calbar">
+  <div class="topbar"><button class="back" id="weekBack" type="button">‹ 返回</button><h1>周视图</h1><div class="wstats" id="wStats"></div><div class="calbar">
     <b id="wLabel"></b>
     <div class="seg" role="tablist" id="wTabs"><button type="button" role="tab" data-v="board">日历</button><button type="button" role="tab" data-v="grid">表格</button></div>
     <button class="nav" id="wPrev" type="button" aria-label="上一周">‹</button><button class="tbtn" id="wToday" type="button">本周</button><button class="nav" id="wNext" type="button" aria-label="下一周">›</button>
-  </div>
+  </div></div>
   <div id="wBoardBox">
     <div class="boardwrap" id="wBoardWrap"><div class="board" id="wBoard"></div></div>
     <p class="note">所有周按时间排列，上下滚动查看；‹ › 跳到上一周 / 下一周。<br>每天默认是空的。点「＋ 添加」把习惯排进那天，勾选就是打卡；鼠标移到事项上点 × 可以从那天移出。点日期或卡片标题进入那一天。</p>
@@ -1000,22 +1039,20 @@ tr.drag .gd{color:var(--accent);font-weight:600}
 
 <!-- ============ page: year calendar ============ -->
 <main class="wrap" id="yearPage" hidden>
-  <div class="topbar"><button class="back" id="yearBack" type="button">‹ 返回</button><h1>年度日历</h1></div>
-  <div class="yearbar">
+  <div class="topbar"><button class="back" id="yearBack" type="button">‹ 返回</button><h1>年度日历</h1><div class="yearbar">
     <button class="nav" id="yPrev" type="button" aria-label="上一年">‹</button><b id="yLabel"></b><button class="nav" id="yNext" type="button" aria-label="下一年">›</button>
     <select id="ySel" aria-label="看哪个事项"></select>
-  </div>
-  <div class="ystats" id="yStats"></div>
-  <div class="legend"><span>完成度 0%</span><i style="background:var(--h0)"></i><i style="background:var(--h1)"></i><i style="background:var(--h2)"></i><i style="background:var(--h3)"></i><i style="background:var(--h4)"></i><span>100%</span></div>
+  </div></div>
+  <div class="yline"><div class="ystats" id="yStats"></div><div class="legend"><span>完成度 0%</span><i style="background:var(--h0)"></i><i style="background:var(--h1)"></i><i style="background:var(--h2)"></i><i style="background:var(--h3)"></i><i style="background:var(--h4)"></i><span>100%</span></div></div>
   <div class="months" id="months"></div>
   <p class="note">点任意一天，可以跳到那天查看或补打卡。</p>
 </main>
 
 <!-- ============ page: goals (life / year / month / week) ============ -->
 <main class="wrap" id="goalPage" hidden>
-  <div class="topbar"><button class="back" id="goalBack" type="button">‹ 返回</button><h1>目标</h1><div class="seg" id="gTabs"><button type="button" data-v="wide">展开</button><button type="button" data-v="fit">全年</button></div><button class="ylink" id="gToday" type="button" style="margin:0">本周</button></div>
+  <div class="topbar"><button class="back" id="goalBack" type="button">‹ 返回</button><h1><span class="sr">目标：</span><button class="fold" id="gLife" type="button">人生目标</button></h1><p id="gHint"></p><button class="mini ghost" id="gMore10" type="button">＋ 10 年</button><div class="seg" id="gTabs"><button type="button" data-v="wide">展开</button><button type="button" data-v="fit">全年</button></div><button class="ylink" id="gToday" type="button" style="margin:0">本周</button></div>
   <div id="gTables"></div>
-  <p class="note">人生目标按年份排，下面每个年度一张表按周排。点文本框或空着的周直接写，回车保存，Tab 到下一格；拖文本框移位，拖两端改长短（手机上先按住再拖）。「⋯」里可以设日期、上级目标和删除。</p>
+  <p class="note">人生目标按年份排，下面每个年度一张表按周排。点文本框或空着的周直接写，回车保存，Tab 到下一格；拖文本框移位，拖两端改长短；上下拖目标名字调整顺序（手机上先按住再拖）。「⋯」里可以设日期、上级目标和删除。</p>
 </main>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1062,7 +1099,7 @@ tr.drag .gd{color:var(--accent);font-weight:600}
 
 <div class="sheet tall" id="keySheet" hidden role="dialog" aria-labelledby="keyTitle">
   <div class="sheet-head"><h3 id="keyTitle">键盘快捷键</h3><button class="x" id="keyClose" type="button">关闭</button></div>
-  <dl class="keys"><dt><kbd>1</kbd>–<kbd>6</kbd></dt><dd>切换页面（按左侧顺序）</dd><dt><kbd>N</kbd></dt><dd>添加（目标页添加目标，习惯库存习惯）</dd><dt><kbd>←</kbd><kbd>→</kbd></dt><dd>前一天 / 后一天，周视图里是上一周 / 下一周</dd><dt><kbd>B</kbd></dt><dd>收起 / 展开左侧栏</dd><dt><kbd>T</kbd></dt><dd>回到今天 / 本周</dd><dt><kbd>Ctrl</kbd><kbd>Z</kbd></dt><dd>提示还在时，撤销刚才的删除</dd><dt><kbd>Esc</kbd></dt><dd>关闭窗口</dd></dl>
+  <dl class="keys"><dt><kbd>1</kbd>–<kbd>6</kbd></dt><dd>切换页面（按左侧顺序）</dd><dt><kbd>N</kbd></dt><dd>添加（目标页添加目标，习惯库存习惯）</dd><dt><kbd>←</kbd><kbd>→</kbd></dt><dd>前一天 / 后一天，周视图里是上一周 / 下一周</dd><dt><kbd>Alt</kbd><kbd>↑</kbd><kbd>↓</kbd></dt><dd>目标页：把选中的目标上移 / 下移</dd><dt><kbd>B</kbd></dt><dd>收起 / 展开左侧栏</dd><dt><kbd>T</kbd></dt><dd>回到今天 / 本周</dd><dt><kbd>Ctrl</kbd><kbd>Z</kbd></dt><dd>提示还在时，撤销刚才的删除</dd><dt><kbd>Esc</kbd></dt><dd>关闭窗口</dd></dl>
 </div>
 
 <div class="sheet tall" id="bkSheet" hidden role="dialog" aria-labelledby="bkTitle">
@@ -1518,10 +1555,12 @@ const gPlans=g=>Object.values(g.plan||{});
 function gSetDone(id,on){const g=goalOf(id);if(!g)return;g.done=on;g.u=now();save();render();const c=document.querySelector('#gTables .chk[data-id="'+id+'"]');if(c)c.focus()}
 function setPlanText(g,w,v){const p={...(g.plan||{})};if(v&&v.t)p[w]=v;else delete p[w];g.plan=p;g.u=now()}
 const elm=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+// place in the list: when it was added, unless it was moved by hand
+const gOrd=g=>typeof g.o==='number'?g.o:g.at||0;
 function renderGoals(){
   if(gEdit&&gEdit.el.isConnected)return;
   if($('goalPage').hidden)return;
-  if(gDrag)return;
+  if(gDrag||(gRow&&gRow.live))return;
   const el=elm,t=todayKey(),nowW=monday(t),thisY=weekYear(nowW);
   $('goalPage').classList.toggle('fit',gFit);
   for(const b of $('gTabs').children)b.setAttribute('aria-selected',(b.dataset.v==='fit')===gFit?'true':'false');
@@ -1533,11 +1572,10 @@ function renderGoals(){
   const dots=g=>{const b=btn('gdots','⋯',()=>openGoal(g.id));b.title='日期、上级目标、备注、删除';b.setAttribute('aria-label',g.title+' 的更多设置');return b};
   const subs=goals.filter(g=>g.level!=='life');
   // life goals
-  const lives=goals.filter(g=>g.level==='life').sort((a,b)=>(a.done?1:0)-(b.done?1:0)||(a.at||0)-(b.at||0));
-  const L=el('section','gyear'),lh=el('div','gsec'),LY=lifeYears(),ty=String(new Date().getFullYear());L.dataset.y='life';
-  const lOpen=gOpen.life!==false,lf=btn('fold','人生目标',()=>{gOpen.life=!lOpen;try{localStorage.setItem('routine.glife',lOpen?'0':'1')}catch(_){}renderGoals()}),l2=el('h2');
-  lf.setAttribute('aria-expanded',lOpen?'true':'false');lf.title=lOpen?'收起':'展开';l2.append(lf);
-  lh.append(l2,el('p','',lives.length?'哪一年到哪一年做什么':'想用一生去做的事。写下来，再安排从哪一年到哪一年做什么。'),btn('mini ghost','＋ 10 年',()=>{lifeMore+=10;renderGoals()}));L.append(lh);box.append(L);
+  const lives=goals.filter(g=>g.level==='life').sort((a,b)=>(a.done?1:0)-(b.done?1:0)||gOrd(a)-gOrd(b));
+  const L=el('section','gyear'),LY=lifeYears(),ty=String(new Date().getFullYear());L.dataset.y='life';
+  const lOpen=gOpen.life!==false;$('gLife').setAttribute('aria-expanded',lOpen?'true':'false');$('gLife').title=lOpen?'收起':'展开';$('gMore10').hidden=!lOpen;
+  $('gHint').textContent=lives.length?'哪一年到哪一年做什么':'想用一生去做的事，安排从哪一年到哪一年做什么';if(lOpen)box.append(L);
   const cells4=(tr,g,cols,cls,tip,y)=>{const m={};for(const w of cols){const c=el('td','w'+cls(w)),x=btn('wp','＋',()=>{if(now()-gDragged>250)editPlan(g.id,w,y)});c.dataset.g=g.id;c.dataset.w=w;x.tabIndex=-1;x.title=tip(w)+'，点一下写计划';x.setAttribute('aria-label',g.title+'，'+x.title);c.append(x);m[w]=c;tr.append(c)}return m};
   if(lOpen){const wrap=el('div','gwrap'),T=el('table','gt yr');wrap.dataset.y='life';T.style.setProperty('--n',LY.length);
     const cg=el('colgroup');cg.append(el('col','c1'));for(let i=0;i<LY.length;i++)cg.append(el('col'));T.append(cg);
@@ -1545,7 +1583,7 @@ function renderGoals(){
     for(const y of LY){const d=y.slice(0,3),c='m'+(+d%2);if(d!==last){cell=el('th','mo '+c);cell.colSpan=1;cell.append(el('span','',d+'0 年代'));r1.append(cell);last=d}else cell.colSpan++;
       const s=el('th','sub '+c+(y===ty?' now':''),y);s.append(el('small','',y===ty?'今年':y>ty?(y-ty)+' 年后':(ty-y)+' 年前'));r2.append(s)}
     H.append(r1,r2);T.append(H);const Y=el('tbody');
-    for(const g of lives){const tr=el('tr',g.done?'is-done':''),td=el('td','stick'),nm=el('div','gname'),o=btn('gopen','',()=>editTitle(g.id)),gt=el('div','gtx'),mine=subs.filter(x=>gRoot(x)===g),sm=el('small'),K=Object.keys(g.plan||{}).sort();
+    for(const g of lives){const tr=el('tr',g.done?'is-done':''),td=el('td','stick'),nm=el('div','gname'),o=btn('gopen','',()=>editTitle(g.id,'life')),gt=el('div','gtx'),mine=subs.filter(x=>gRoot(x)===g),sm=el('small'),_=Object.assign(tr.dataset,{id:g.id,up:g.done?'done':'',d:0}),K=Object.keys(g.plan||{}).sort();
       o.append(el('span','',g.title));o.dataset.title=g.id;if(g.note)o.title=g.note;
       const s=[K.length&&K[0]+' – '+K.map(k=>boxEnd(k,g.plan[k])).sort().pop(),mine.length&&'目标 '+mine.filter(x=>x.done).length+'/'+mine.length].filter(Boolean).join(' · ');
       sm.append(el('span','gd',s||g.note||'点右边的年份写计划'));gt.append(o,sm);nm.append(check(g),gt,dots(g));td.append(nm);tr.append(td);
@@ -1563,7 +1601,7 @@ function renderGoals(){
   for(const y of list){
     const set=byYear[y]||new Set(),W=yearWeeks(y),open=gOpen[y]!=null?gOpen[y]:y>=thisY;
     // tree order: a goal comes right after the goal above it when both are in this year
-    const rows=[],up=g=>{const p=goalOf(g.parent);return p&&set.has(p)?p.id:''},walk=(pid,depth)=>{for(const g of [...set].filter(x=>up(x)===pid).sort((a,b)=>(a.at||0)-(b.at||0)||(gDates(a)[0]<gDates(b)[0]?-1:1))){rows.push([g,depth]);if(depth<6)walk(g.id,depth+1)}};
+    const rows=[],up=g=>{const p=goalOf(g.parent);return p&&set.has(p)?p.id:''},walk=(pid,depth)=>{for(const g of [...set].filter(x=>up(x)===pid).sort((a,b)=>gOrd(a)-gOrd(b)||(gDates(a)[0]<gDates(b)[0]?-1:1))){rows.push([g,depth]);if(depth<6)walk(g.id,depth+1)}};
     walk('',0);
     const sec=el('section','gyear'),top=el('div','gsec'),h=el('h2'),f=btn('fold',y+' 年',()=>{gOpen[y]=!open;gScroll=false;renderGoals()});f.setAttribute('aria-expanded',open?'true':'false');h.append(f);
     const plans=[...set].flatMap(g=>Object.entries(g.plan||{}).filter(([w])=>weekYear(w)===y).map(e=>e[1]));
@@ -1578,8 +1616,8 @@ function renderGoals(){
       const s=el('th','sub '+c+(w===nowW?' now':''),weekNo(w)+(gFit?'':'周'));s.append(el('small','',md(w)));s.title='第 '+weekNo(w)+' 周　'+md(w)+' – '+md(shift(w,6));r2.append(s)}
     H.append(r1,r2);T.append(H);
     const Y=el('tbody');
-    for(const [g,depth] of rows){const [a,b]=gDates(g),tr=el('tr','lv-'+g.level+(g.done?' is-done':'')),td=el('td','stick'),nm=el('div','gname');nm.style.paddingLeft=depth*14+'px';
-      const o=btn('gopen','',()=>editTitle(g.id)),gt=el('div','gtx'),root=gRoot(g),pl=gPlans(g),late=!g.done&&b<t;if(g.note)o.title=g.note;
+    for(const [g,depth] of rows){const [a,b]=gDates(g),tr=el('tr','lv-'+g.level+(g.done?' is-done':'')),td=el('td','stick'),nm=el('div','gname');nm.style.paddingLeft=depth*14+'px';Object.assign(tr.dataset,{id:g.id,up:up(g),d:depth});
+      const o=btn('gopen','',()=>editTitle(g.id,y)),gt=el('div','gtx'),root=gRoot(g),pl=gPlans(g),late=!g.done&&b<t;if(g.note)o.title=g.note;
       o.append(el('span','',g.title));o.dataset.title=g.id;
       const sm=el('small',late?'late':'');sm.append(el('span','gd',(late?'已过期 · ':'')+md(a)+' – '+md(b)+(pl.length?' · '+pl.filter(p=>p.d).length+'/'+pl.length:'')));
       if(root.level==='life'&&!depth){sm.append(el('span','groot',' · '+root.title));sm.title=root.title}
@@ -1597,7 +1635,7 @@ function renderGoals(){
   pinSize();fitText();box.style.minHeight='';gScroll=false;
 }
 // how much of the top is taken by the title and the pinned life goals
-function pinSize(){const p=$('goalPage'),l=p.querySelector('.gyear[data-y=life]');if(p.hidden||!l)return;p.style.setProperty('--tbh',p.querySelector('.topbar').offsetHeight+'px');p.style.setProperty('--lifeh',l.offsetHeight+'px')}
+function pinSize(){const p=$('goalPage'),l=p.querySelector('.gyear[data-y=life]');if(p.hidden)return;p.style.setProperty('--tbh',p.querySelector('.topbar').offsetHeight+'px');p.style.setProperty('--lifeh',(l?l.offsetHeight:0)+'px')}
 // full-year view: find room for the text of every box that is too short for it
 const gInk=document.createElement('canvas').getContext('2d');
 function fitText(){
@@ -1626,6 +1664,8 @@ function fitText(){
 let gFitT;addEventListener('resize',()=>{clearTimeout(gFitT);gFitT=setTimeout(()=>{pinSize();fitText()},120)});
 if(document.fonts)document.fonts.ready.then(()=>fitText());
 $('gTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gFit=b.dataset.v==='fit';try{localStorage.setItem('routine.gfit',gFit?'1':'0')}catch(_){}gScroll=true;renderGoals()});
+$('gLife').onclick=()=>{const o=gOpen.life===false;gOpen.life=o;try{localStorage.setItem('routine.glife',o?'1':'0')}catch(_){}renderGoals()};
+$('gMore10').onclick=()=>{lifeMore+=10;renderGoals()};
 $('gToday').onclick=()=>{gOpen[weekYear(monday(todayKey()))]=true;gScroll=true;renderGoals();const s=document.querySelector('.gyear[data-y="'+weekYear(monday(todayKey()))+'"]');if(s)s.scrollIntoView({block:'start',behavior:'smooth'})};
 
 /* text is edited where it stands: click, type, Enter (or click elsewhere) saves, Esc cancels */
@@ -1646,7 +1686,7 @@ function editField(f,{commit,key,el}){
 // swap a piece of text for an input
 function editInline(node,value,commit,max){const f=elm('input','inl');f.value=value;f.maxLength=max||60;f.setAttribute('aria-label','修改文字');node.replaceWith(f);editField(f,{commit})}
 const retitle=g=>v=>{if(!v||v===g.title)return '';g.title=v;g.u=now();return '已改名'};
-function editTitle(id){if(gEdit)gEdit.end(true,true);renderGoals();const g=goalOf(id),n=document.querySelector('#gTables [data-title="'+id+'"]');if(g&&n)editInline(n,g.title,retitle(g))}
+function editTitle(id,y){if(gEdit)gEdit.end(true,true);renderGoals();const g=goalOf(id),n=document.querySelector('.gyear[data-y="'+y+'"] [data-title="'+id+'"]');if(g&&n)editInline(n,g.title,retitle(g))}
 /* text boxes on a goal's row. A box covers p.n weeks (1 when missing), from the Monday it is stored under. */
 // Life goals use the same boxes with years as columns: their keys are years ('2027') and p.n counts years.
 const WU={add:(k,n)=>shift(k,7*n),diff:(a,b)=>Math.round(daysBetween(a,b)/7),label:(s,e)=>md(s)+' – '+md(shift(e,6)),unit:' 周',sec:w=>weekYear(w),cols:y=>yearWeeks(y)};
@@ -1750,6 +1790,46 @@ function dragEnd(e,ok){const D=gDrag;if(!D||(e&&e.pointerId!==D.pid))return;clea
 document.addEventListener('pointerup',e=>dragEnd(e,true));document.addEventListener('pointercancel',e=>dragEnd(e,false));
 document.addEventListener('touchmove',e=>{if(gDrag&&gDrag.live)e.preventDefault()},{passive:false});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&gDrag)dragEnd(null,false)});
+/* drag a goal's name up or down to change the order; it moves among the goals of the same level, with everything under it.
+   With a finger: press the name first. On the keyboard: Alt + up / down. */
+let gRow=null;
+const sibRows=tr=>[...tr.parentElement.children].filter(r=>r.dataset.id&&r.dataset.up===tr.dataset.up&&r.dataset.d===tr.dataset.d);
+const blockEnd=tr=>{let r=tr;while(r.nextElementSibling&&r.nextElementSibling.dataset.id&&+r.nextElementSibling.dataset.d>+tr.dataset.d)r=r.nextElementSibling;return r};
+function placeGoal(id,ids,pos){ // ids: the other goals of its level in order; pos: where it goes between them
+  const g=goalOf(id),L=ids.map(goalOf).filter(Boolean),p=L[pos-1],n=L[pos];if(!g||!L.length)return;const B=undoPoint(),t=now();
+  if(!p)g.o=gOrd(n)-1000;else if(!n)g.o=gOrd(p)+1;else if(gOrd(n)-gOrd(p)>.01)g.o=(gOrd(p)+gOrd(n))/2;
+  else{L.splice(pos,0,g);const b=gOrd(L[0]===g?L[1]:L[0]);L.forEach((x,i)=>{x.o=b+i;x.u=t})}
+  g.u=t;save();render();toastU(B,'已调整顺序')}
+$('gTables').addEventListener('pointerdown',ev=>{
+  const td=ev.target.closest('td.stick'),tr=td&&td.parentElement;if(!td||!tr.dataset.id||ev.button>0||gRow||gDrag||ev.target.closest('.chk,.gdots,input'))return;
+  const D=gRow={tr,wrap:tr.closest('.gwrap'),x0:ev.clientX,y0:ev.clientY,y:ev.clientY,pid:ev.pointerId,touch:ev.pointerType!=='mouse',live:false};
+  if(D.touch)D.timer=setTimeout(()=>{if(gRow===D){rowLive();try{if(navigator.vibrate)navigator.vibrate(8)}catch(_){}}},280)});
+function rowLive(){const D=gRow,all=sibRows(D.tr);if(all.length<2||!D.tr.isConnected){gRow=null;return}
+  D.live=true;D.sibs=all.filter(r=>r!==D.tr);D.pos=D.pos0=all.indexOf(D.tr);D.block=[];for(let r=D.tr,z=blockEnd(D.tr);;r=r.nextElementSibling){D.block.push(r);if(r===z)break}
+  for(const r of D.block)r.classList.add('lift');D.line=elm('div','gline');D.line.style.width=D.wrap.querySelector('.gt').offsetWidth+'px';D.wrap.append(D.line);document.body.classList.add('sorting');rowMove();requestAnimationFrame(rowScroll)}
+function rowMove(){const D=gRow,B=D.sibs.map(r=>[r.getBoundingClientRect().top,blockEnd(r).getBoundingClientRect().bottom]);
+  // the line sits on the near edge of the goal under the pointer
+  D.pos=B.filter(([a,b])=>(a+b)/2<D.y).length;
+  const same=D.pos===D.pos0,own=D.tr.getBoundingClientRect().top,y=same?own:D.pos<B.length&&D.pos<D.pos0?B[D.pos][0]:B[D.pos-1][1];
+  D.line.style.top=y-D.wrap.getBoundingClientRect().top+D.wrap.scrollTop-1+'px';D.line.hidden=same}
+function rowScroll(){const D=gRow;if(!D||!D.live)return;const r=D.wrap.getBoundingClientRect(),inner=D.wrap.scrollHeight>D.wrap.clientHeight+2,life=D.wrap.dataset.y==='life',l=document.querySelector('.gyear[data-y=life]'),
+    top=life?r.top+60:Math.max(0,l?l.getBoundingClientRect().bottom:0,document.querySelector('#goalPage .topbar').getBoundingClientRect().bottom)+24,bot=life?r.bottom-24:innerHeight-(innerWidth<1000?110:40),d=D.y<top?-7:D.y>bot?7:0;
+  if(d&&Math.abs(D.y-D.y0)>8){if(life){if(inner)D.wrap.scrollTop+=d}else if(d<0?r.top<top:r.bottom>bot)window.scrollBy(0,d);rowMove()}
+  requestAnimationFrame(rowScroll)}
+function rowEnd(ok){const D=gRow;if(!D)return;clearTimeout(D.timer);gRow=null;if(!D.live)return;gDragged=now();
+  D.line.remove();for(const r of D.block)r.classList.remove('lift');document.body.classList.remove('sorting');
+  if(ok&&D.pos!==D.pos0)placeGoal(D.tr.dataset.id,D.sibs.map(r=>r.dataset.id),D.pos);else render()}
+document.addEventListener('pointermove',e=>{const D=gRow;if(!D||e.pointerId!==D.pid)return;D.y=e.clientY;
+  if(!D.live){const m=Math.max(Math.abs(D.y-D.y0),Math.abs(e.clientX-D.x0));if(m<6)return;if(D.touch){rowEnd();return}if(Math.abs(D.y-D.y0)<6)return;rowLive();return}
+  rowMove()});
+document.addEventListener('pointerup',e=>{if(gRow&&e.pointerId===gRow.pid)rowEnd(true)});document.addEventListener('pointercancel',e=>{if(gRow&&e.pointerId===gRow.pid)rowEnd(false)});
+document.addEventListener('touchmove',e=>{if(gRow&&gRow.live)e.preventDefault()},{passive:false});
+$('gTables').addEventListener('contextmenu',e=>{if(gRow&&gRow.touch)e.preventDefault()});
+$('gTables').addEventListener('click',e=>{if(e.target.closest('td.stick')&&now()-gDragged<250){e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&gRow)rowEnd(false)});
+$('gTables').addEventListener('keydown',e=>{if(!e.altKey||(e.key!=='ArrowUp'&&e.key!=='ArrowDown')||e.target.matches('input,textarea'))return;const tr=e.target.closest('tr[data-id]');if(!tr)return;e.preventDefault();
+  const all=sibRows(tr),i=all.indexOf(tr),j=i+(e.key==='ArrowUp'?-1:1);if(j<0||j>=all.length)return;const y=tr.closest('.gyear').dataset.y,id=tr.dataset.id;
+  placeGoal(id,all.filter(r=>r!==tr).map(r=>r.dataset.id),j);const f=document.querySelector('.gyear[data-y="'+y+'"] tr[data-id="'+id+'"] .gopen');if(f)f.focus()});
 // day page: what the goals ask for in the week being viewed
 function renderWeekPlans(){
   if(gEdit&&gEdit.el.isConnected)return;

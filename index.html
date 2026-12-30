@@ -647,6 +647,31 @@ li+li::before{left:42px;right:12px}
   #mainPage{column-gap:36px;row-gap:14px}
   .form input,.form select{font-size:14.5px}
 }
+/* goals page: life goals on top, then year / month / week side by side when there is room */
+#goalPage{container-type:inline-size}
+.goalgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+@container (min-width:760px){.goalgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.goalgrid .g-life{grid-column:1/-1}}
+.gsec{min-width:0}
+.ghead{display:flex;align-items:baseline;gap:8px;padding-inline:4px}
+.ghead h2{margin:0;font-size:16px;letter-spacing:-.01em;color:var(--fg);font-weight:700}
+.ghead span{font:500 12.5px var(--f-num);color:var(--muted);font-variant-numeric:tabular-nums}
+.gper{display:flex;align-items:center;gap:2px;margin:2px 0 4px -4px;min-height:30px}
+.gper b{font:500 13.5px var(--f-body);font-variant-numeric:tabular-nums}
+.gper .nav{width:30px;height:30px;font-size:19px}
+.gper .link{margin-left:4px}
+.g-life .ghead{margin-bottom:6px}
+.gsec li{align-items:flex-start}
+.gsec li .chk{margin-top:2px}
+.gopen{flex:1;min-width:0;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer;border-radius:4px}
+.gopen span{display:block;overflow-wrap:anywhere}
+.gopen .gt{font-size:14.5px;font-weight:500;line-height:1.45}
+.gopen .gm{font-size:12px;color:var(--muted);line-height:1.5}
+.gsec li.is-done .gt{color:var(--muted);text-decoration:line-through}
+.gadd{display:flex;gap:6px;margin-top:6px}
+.gadd input{flex:1;min-width:0;font:16px var(--f-body);padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg)}
+.gadd input:focus{outline:none;border-color:var(--accent)}
+.gadd input::placeholder{color:var(--muted)}
+@media (min-width:1000px){.gadd input{font-size:14px}}
 @media (max-width:360px){.pick h1{font-size:26px}.dial{width:78px;height:78px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -672,7 +697,7 @@ li+li::before{left:42px;right:12px}
   </header>
   <div class="past" id="pastNote" hidden></div>
   <div class="week" id="week"></div>
-  <div class="stats"><span>连续全勤 <b id="streak">0</b> 天</span><span id="rateLabel">这 7 天完成率 <b id="rate7">0%</b></span><span class="links"><button class="ylink" id="weekBtn" type="button">周视图 ›</button><button class="ylink" id="yearBtn" type="button">年度日历 ›</button></span></div>
+  <div class="stats"><span>连续全勤 <b id="streak">0</b> 天</span><span id="rateLabel">这 7 天完成率 <b id="rate7">0%</b></span><span class="links"><button class="ylink" id="goalBtn" type="button">目标 ›</button><button class="ylink" id="weekBtn" type="button">周视图 ›</button><button class="ylink" id="yearBtn" type="button">年度日历 ›</button></span></div>
   <div class="remind" id="remind" hidden><span id="remindText"></span><button class="mini" type="button" id="remindBtn">去备份</button></div>
   <div id="lists"></div>
   <p class="note"><span id="saveNote">数据只保存在这台设备的浏览器里</span><br><button class="link" id="syncBtn" type="button">手机电脑同步</button> · <button class="link" id="bkBtn" type="button">备份与恢复</button></p>
@@ -750,11 +775,19 @@ li+li::before{left:42px;right:12px}
   <p class="note">点任意一天，可以跳到那天查看或补打卡。</p>
 </main>
 
+<!-- ============ page: goals (life / year / month / week) ============ -->
+<main class="wrap" id="goalPage" hidden>
+  <div class="topbar"><button class="back" id="goalBack" type="button">‹ 返回</button><h1>目标</h1></div>
+  <div class="goalgrid" id="goalGrid"></div>
+  <p class="note">点目标可以修改、加备注，或选它属于哪个上级目标。</p>
+</main>
+
 <div class="bar-bottom" id="bottomBar">
-  <div class="brand desk"><i>R</i>每日 Routine</div>
+  <div class="brand desk"><img src="icons/icon-192.png" width="28" height="28" alt="">每日 Routine</div>
   <button class="btn ghost desk" type="button" data-nav="main">今天</button>
   <button class="btn ghost desk" type="button" data-nav="week">周视图</button>
   <button class="btn ghost desk" type="button" data-nav="year">年度日历</button>
+  <button class="btn ghost desk" type="button" data-nav="goals">目标</button>
   <button class="btn ghost" id="editBtn" type="button">编辑</button>
   <button class="btn ghost" id="tplBtn" type="button" data-nav="templates">模板</button>
   <button class="btn ghost" id="libBtn" type="button" data-nav="library">习惯库</button>
@@ -809,6 +842,16 @@ li+li::before{left:42px;right:12px}
     <label>开始<input id="bStart" type="time" step="900" required></label>
     <label>时长<select id="bDur"><option value="15">15 分钟</option><option value="30">30 分钟</option><option value="45">45 分钟</option><option value="60">1 小时</option><option value="90">1.5 小时</option><option value="120">2 小时</option><option value="180">3 小时</option><option value="240">4 小时</option></select></label>
     <div class="row"><button type="button" class="del" id="bDel" hidden>从模板删除</button><button type="submit" class="btn" id="bSave">保存</button></div>
+  </form>
+</div>
+
+<div class="sheet tall" id="goalSheet" hidden role="dialog" aria-labelledby="goalTitle">
+  <div class="sheet-head"><h3 id="goalTitle">修改目标</h3><button class="x" id="goalClose" type="button">关闭</button></div>
+  <form id="goalForm" class="form">
+    <label class="full">目标<input id="gTitle" required maxlength="60" autocomplete="off"></label>
+    <label class="full">备注（可选）<input id="gNote" maxlength="120" placeholder="例如：为什么重要，怎样算完成" autocomplete="off"></label>
+    <label class="full" id="gParentBox"><span id="gParentTxt">属于</span><select id="gParent"></select></label>
+    <div class="row"><button type="button" class="del" id="gDel">删除</button><button type="submit" class="btn">保存修改</button></div>
   </form>
 </div>
 
@@ -893,7 +936,7 @@ function normalize(){
 }
 const WD=['周日','周一','周二','周三','周四','周五','周六'];
 const $=id=>document.getElementById(id);
-let tasks=[]; let days={}; let library=[]; let gone={}; let patterns=[]; let cats=[]; let seeded=false; let lastBackup=''; let editing=false; let libFilter='idle';
+let tasks=[]; let days={}; let library=[]; let gone={}; let patterns=[]; let cats=[]; let goals=[]; let seeded=false; let lastBackup=''; let editing=false; let libFilter='idle';
 const now=()=>Date.now();
 
 const pad=n=>String(n).padStart(2,'0');
@@ -915,7 +958,7 @@ function stampDay(k){if(days[k])days[k].u=now()}
 const LS='routine.v1';
 let storageOk=true;
 function lsLoad(){try{return JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){storageOk=false;return {}}}
-function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({tasks,days,library,gone,patterns,cats,seeded,lastBackup,v2:true}));storageOk=true}catch(e){storageOk=false;toast('无法保存：浏览器禁止了本地存储（无痕模式？）')}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({tasks,days,library,gone,patterns,cats,goals,seeded,lastBackup,v2:true}));storageOk=true}catch(e){storageOk=false;toast('无法保存：浏览器禁止了本地存储（无痕模式？）')}}
 function save(){saveLocal();schedulePush()}
 
 /* merge two copies: every task / habit / day keeps the newest edit (u = edit time); deletions are remembered in `gone` */
@@ -925,11 +968,11 @@ function mergeData(a,b){
   const list=(x,y)=>{const m=new Map();for(const it of [...(x||[]),...(y||[])]){const o=m.get(it.id);if(!o||(it.u||0)>(o.u||0))m.set(it.id,it)}
     return [...m.values()].filter(it=>!(g[it.id]&&g[it.id]>=(it.u||0)))};
   const d={...(b.days||{})};for(const[k,v]of Object.entries(a.days||{}))if(!d[k]||(v.u||0)>=(d[k].u||0))d[k]=v;
-  return {tasks:list(a.tasks,b.tasks),library:list(a.library,b.library),patterns:list(a.patterns,b.patterns),cats:list(a.cats,b.cats),days:d,gone:g};
+  return {tasks:list(a.tasks,b.tasks),library:list(a.library,b.library),patterns:list(a.patterns,b.patterns),cats:list(a.cats,b.cats),goals:list(a.goals,b.goals),days:d,gone:g};
 }
 function canon(x){const by=(p,q)=>p.id<q.id?-1:1;const days={};for(const k of Object.keys(x.days||{}).sort())days[k]=x.days[k];
   const gone={};for(const k of Object.keys(x.gone||{}).sort())gone[k]=x.gone[k];
-  return JSON.stringify({tasks:[...(x.tasks||[])].sort(by),library:[...(x.library||[])].sort(by),patterns:[...(x.patterns||[])].sort(by),cats:[...(x.cats||[])].sort(by),days,gone})}
+  return JSON.stringify({tasks:[...(x.tasks||[])].sort(by),library:[...(x.library||[])].sort(by),patterns:[...(x.patterns||[])].sort(by),cats:[...(x.cats||[])].sort(by),goals:[...(x.goals||[])].sort(by),days,gone})}
 if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(()=>{})}
 
 /* ---------- logic ---------- */
@@ -1077,13 +1120,13 @@ function render(){
       b.onclick=()=>{togglePlan(cur,x.id);toast('已加到'+dayName(cur))};box.append(b)}
     L.append(s)}
   $('editBtn').textContent=editing?'完成':'编辑';
-  const has=tasks.length||library.length, ds=lastBackup?daysBetween(lastBackup,t):Infinity;
+  const has=tasks.length||library.length||goals.length, ds=lastBackup?daysBetween(lastBackup,t):Infinity;
   $('remind').hidden=!(has&&ds>=14&&Object.keys(days).length>=3);
   $('remindText').textContent=lastBackup?('上次备份是 '+ds+' 天前，导出一份更安心'):'还没有备份过，换手机前记得导出';
   $('saveNote').textContent=!storageOk?'当前浏览器无法保存数据（无痕模式？）':syncStatusText();
   const idle=library.filter(h=>!inRoutine(h.title)).length;
   $('libBtn').textContent=idle?'习惯库·'+idle:'习惯库';
-  renderLib(); renderChips(); renderYear(); renderTpl(); renderWeek();
+  renderLib(); renderChips(); renderYear(); renderTpl(); renderWeek(); renderGoals();
 }
 
 /* ---------- page: habit library ---------- */
@@ -1165,9 +1208,74 @@ function openCats(){closeSheet();$('catSheet').hidden=false;$('scrim').hidden=fa
 $('catClose').onclick=()=>closeSheet();
 $('catForm').addEventListener('submit',e=>{e.preventDefault();if(addCat($('catName').value,newColor)){$('catName').value='';newColor='';renderCats()}});
 
+/* ---------- page: goals ---------- */
+// goal = {id, level, period, title, note, parent, done, at, u}; period: '' (life) | '2026' | '2026-12' | Monday's date
+const GLEVELS=[{k:'life',name:'人生目标'},{k:'year',name:'年度目标',now:'今年'},{k:'month',name:'月目标',now:'本月'},{k:'week',name:'周目标',now:'本周'}];
+let gPer={}, goalEdit=null;
+const gNow=l=>{const t=todayKey();return l==='life'?'':l==='year'?t.slice(0,4):l==='month'?t.slice(0,7):monday(t)};
+const gCur=l=>gPer[l]||gNow(l);
+function gMove(l,n){const p=gCur(l);
+  if(l==='year')gPer.year=String(+p+n);
+  else if(l==='month'){const [y,m]=p.split('-').map(Number),d=new Date(y,m-1+n,1);gPer.month=d.getFullYear()+'-'+pad(d.getMonth()+1)}
+  else gPer.week=shift(p,7*n);
+  renderGoals()}
+function gLabel(l,p){if(l==='year')return p+' 年';
+  if(l==='month')return p.slice(0,4)+' 年 '+(+p.slice(5))+' 月';
+  const a=parse(p),b=parse(shift(p,6));return (a.getMonth()+1)+' 月 '+a.getDate()+' 日 – '+(a.getMonth()===b.getMonth()?'':(b.getMonth()+1)+' 月 ')+b.getDate()+' 日'}
+// the goals one level up that cover the same time (a week can touch two months)
+function gParents(g){
+  if(g.level==='year')return goals.filter(x=>x.level==='life');
+  if(g.level==='month')return goals.filter(x=>x.level==='year'&&x.period===g.period.slice(0,4));
+  if(g.level==='week'){const ms=[g.period.slice(0,7),shift(g.period,6).slice(0,7)];return goals.filter(x=>x.level==='month'&&ms.includes(x.period))}
+  return []}
+// the frame is built once, so a sync in the background never wipes what is being typed
+for(const L of GLEVELS){
+  const s=document.createElement('section');s.className='gsec g-'+L.k;s.dataset.level=L.k;
+  s.innerHTML='<div class="ghead"><h2></h2><span></span></div>'+(L.now?'<div class="gper"><button class="nav" type="button">‹</button><b></b><button class="nav" type="button">›</button><button class="link" type="button"></button></div>':'')+'<ul></ul><form class="gadd"><input maxlength="60" autocomplete="off"><button class="mini ghost" type="submit">添加</button></form>';
+  s.querySelector('h2').textContent=L.name;
+  if(L.now){const [a,b,c]=s.querySelectorAll('.gper button');a.setAttribute('aria-label',L.name+'：上一个');b.setAttribute('aria-label',L.name+'：下一个');
+    a.onclick=()=>gMove(L.k,-1);b.onclick=()=>gMove(L.k,1);c.textContent='回到'+L.now;c.onclick=()=>{delete gPer[L.k];renderGoals()}}
+  const inp=s.querySelector('input');inp.placeholder='写一个'+L.name;inp.setAttribute('aria-label','新的'+L.name);
+  s.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const title=inp.value.trim();if(!title)return;
+    goals.push({id:'g'+uid(),level:L.k,period:gCur(L.k),title,note:'',parent:'',done:false,at:now(),u:now()});inp.value='';save();renderGoals()});
+  $('goalGrid').append(s)}
+function renderGoals(){
+  if($('goalPage').hidden)return;
+  for(const s of $('goalGrid').children){const l=s.dataset.level,p=gCur(l);
+    const xs=goals.filter(g=>g.level===l&&(g.period||'')===p).sort((a,b)=>(a.done?1:0)-(b.done?1:0)||(a.at||0)-(b.at||0));
+    s.querySelector('.ghead span').textContent=xs.length?xs.filter(g=>g.done).length+' / '+xs.length:'';
+    if(l!=='life'){s.querySelector('.gper b').textContent=gLabel(l,p);s.querySelector('.gper .link').hidden=p===gNow(l)}
+    const ul=s.querySelector('ul');ul.textContent='';ul.hidden=!xs.length;
+    for(const g of xs){const li=document.createElement('li');li.className=g.done?'is-done':'';
+      const cb=document.createElement('input');cb.type='checkbox';cb.className='chk';cb.checked=!!g.done;cb.setAttribute('aria-label','完成 '+g.title);
+      cb.onchange=()=>{const x=goals.find(y=>y.id===g.id);if(!x)return;x.done=cb.checked;x.u=now();save();renderGoals()};
+      const b=document.createElement('button');b.type='button';b.className='gopen';b.onclick=()=>openGoal(g.id);
+      const line=(cls,txt)=>{const e=document.createElement('span');e.className=cls;e.textContent=txt;b.append(e)};
+      line('gt',g.title);if(g.note)line('gm',g.note);
+      const up=g.parent&&goals.find(y=>y.id===g.parent),kids=goals.filter(y=>y.parent===g.id);
+      if(up)line('gm','属于「'+up.title+'」');
+      if(kids.length)line('gm','下级目标完成 '+kids.filter(y=>y.done).length+' / '+kids.length);
+      li.append(cb,b);ul.append(li)}}
+}
+const gDelReset=()=>{const b=$('gDel');b.dataset.arm='';b.textContent='删除'};
+function openGoal(id){const g=goals.find(x=>x.id===id);if(!g)return;closeSheet();goalEdit=id;gDelReset();
+  $('goalTitle').textContent='修改'+GLEVELS.find(L=>L.k===g.level).name;$('gTitle').value=g.title;$('gNote').value=g.note||'';
+  const ps=gParents(g),up=goals.find(x=>x.id===g.parent);if(up&&!ps.includes(up))ps.push(up);
+  $('gParentBox').hidden=g.level==='life';
+  if(g.level!=='life'){$('gParentTxt').textContent='属于哪个'+GLEVELS[GLEVELS.findIndex(L=>L.k===g.level)-1].name;
+    const sel=$('gParent');sel.textContent='';sel.append(new Option(ps.length?'不指定':'还没有可选的上级目标',''));
+    for(const x of ps)sel.append(new Option(x.title+(g.level==='week'?'（'+(+x.period.slice(5))+' 月）':''),x.id));sel.value=up?up.id:''}
+  $('goalSheet').hidden=false;$('scrim').hidden=false}
+$('goalClose').onclick=()=>closeSheet();
+$('goalForm').addEventListener('submit',e=>{e.preventDefault();const g=goals.find(x=>x.id===goalEdit),title=$('gTitle').value.trim();if(!title)return;
+  if(g){g.title=title;g.note=$('gNote').value.trim();if(g.level!=='life')g.parent=$('gParent').value;g.u=now();save();toast('已保存')}
+  closeSheet();renderGoals()});
+$('gDel').onclick=()=>{const b=$('gDel');if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='确认删除';setTimeout(gDelReset,3000);return}
+  gDelReset();goals=goals.filter(x=>x.id!==goalEdit);gone[goalEdit]=now();save();closeSheet();renderGoals();toast('已删除目标')};
+
 /* ---------- routing between the two pages ---------- */
 let navigatedIn=false;
-const PAGES={library:'libPage',year:'yearPage',templates:'tplPage',week:'weekPage'};
+const PAGES={library:'libPage',year:'yearPage',templates:'tplPage',week:'weekPage',goals:'goalPage'};
 function go(page){if(PAGES[page]){navigatedIn=true;location.hash=page}else back()}
 function back(){if(navigatedIn){navigatedIn=false;history.back()}else{history.replaceState(null,'',location.pathname+location.search);route()}}
 function route(){
@@ -1178,6 +1286,7 @@ function route(){
   $('mainPage').hidden=sub;for(const [k,id] of Object.entries(PAGES))$(id).hidden=k!==page;$('bottomBar').hidden=sub;
   closeSheet();window.scrollTo(0,0);
   if(yr){viewYear=parse(cur).getFullYear()}
+  if(page==='goals')gPer={};
   if(page==='week'){viewWeek=monday(cur);wMore=[0,0];wScrolled=''}
   if(lib){$('lTitle').value='';$('lNote').value='';$('lWhen').value='';const h=new Date().getHours();$('lPeriod').value=h<11?'am':h<18?'day':'pm';if(libCat)$('lCat').value=libCat}
   else navigatedIn=false;
@@ -1191,6 +1300,8 @@ for(const b of document.querySelectorAll('.desk[data-nav]'))b.onclick=()=>{const
   if(location.hash.slice(1)!==p)go(p)};
 $('libBack').onclick=back;
 $('yearBtn').onclick=()=>go('year');
+$('goalBtn').onclick=()=>go('goals');
+$('goalBack').onclick=back;
 $('yearBack').onclick=back;
 $('weekBtn').onclick=()=>go('week');
 $('weekBack').onclick=back;
@@ -1576,7 +1687,7 @@ function openEdit(kind,id){const src=kind==='task'?tasks:library;const x=src.fin
   $('sheetTitle').textContent=kind==='task'?'修改事项':'修改习惯'}
 function openSheet(once){closeSheet();sheetMode(null);$('fOnce').checked=!!once;$('fOnceTxt').textContent='只在 '+dayName(cur)+' 做一次（不每天重复）';$('sheet').hidden=false;$('scrim').hidden=false;$('fTitle').value='';$('fWhen').value='';$('fCat').value='life';picked=null;renderChips();syncSaveBox();renderRef();
   const h=new Date().getHours();$('fPeriod').value=h<11?'am':h<18?'day':'pm';if(!library.length)setTimeout(()=>$('fTitle').focus(),50)}
-function closeSheet(){editT=null;$('sheet').hidden=true;$('bkSheet').hidden=true;$('syncSheet').hidden=true;$('blkSheet').hidden=true;$('catSheet').hidden=true;$('scrim').hidden=true}
+function closeSheet(){editT=null;$('sheet').hidden=true;$('bkSheet').hidden=true;$('syncSheet').hidden=true;$('blkSheet').hidden=true;$('catSheet').hidden=true;$('goalSheet').hidden=true;$('scrim').hidden=true}
 $('addBtn').onclick=()=>openSheet(cur>todayKey());$('cancel').onclick=closeSheet;$('scrim').onclick=closeSheet;
 $('editBtn').onclick=()=>{editing=!editing;render()};
 $('form').addEventListener('submit',e=>{e.preventDefault();const title=$('fTitle').value.trim();if(!title)return;
@@ -1607,7 +1718,7 @@ function saveEdit(title){
   save();closeSheet();render();toast(twin?'已修改（Routine 和习惯库都更新了）':'已修改')}
 
 /* ---------- backup & restore ---------- */
-function snapshot(){return {app:'daily-routine',version:1,exportedAt:new Date().toISOString(),tasks,library,patterns,cats,days}}
+function snapshot(){return {app:'daily-routine',version:1,exportedAt:new Date().toISOString(),tasks,library,patterns,cats,goals,days}}
 function markBackedUp(){lastBackup=todayKey();save();render();updateBkInfo()}
 function updateBkInfo(){$('lastBk').textContent=lastBackup?('上次备份：'+lastBackup):'还没有备份过';$('bkText').value=JSON.stringify(snapshot())}
 function openBk(){closeSheet();$('bkSheet').hidden=false;$('scrim').hidden=false;updateBkInfo()}
@@ -1630,8 +1741,9 @@ function restore(text){
   tasks=d.tasks.map(x=>({...x,u:n}));library=(Array.isArray(d.library)?d.library:[]).map(x=>({...x,u:n}));
   if(Array.isArray(d.patterns))patterns=d.patterns.map(x=>({...x,u:n}));
   if(Array.isArray(d.cats))cats=d.cats.map(x=>({...x,u:n}));
+  if(Array.isArray(d.goals))goals=d.goals.map(x=>({...x,u:n}));
   days={};for(const[k,v]of Object.entries(d.days&&typeof d.days==='object'?d.days:{}))days[k]={...v,u:n};
-  for(const x of [...tasks,...library,...patterns,...cats])delete gone[x.id];
+  for(const x of [...tasks,...library,...patterns,...cats,...goals])delete gone[x.id];
   migratePlans(false);
   lastBackup=todayKey();save();closeSheet();render();
   toast('已恢复：'+tasks.length+' 个事项，'+library.length+' 个收藏习惯');
@@ -1682,8 +1794,8 @@ async function syncNow(){
     try{
       const g=await gh('/gists/'+sync.gistId);
       const remote=await fetchGistData(g);
-      const merged=mergeData({tasks,library,patterns,cats,days,gone},remote);
-      tasks=merged.tasks;library=merged.library;patterns=merged.patterns;cats=merged.cats;days=merged.days;gone=merged.gone;
+      const merged=mergeData({tasks,library,patterns,cats,goals,days,gone},remote);
+      tasks=merged.tasks;library=merged.library;patterns=merged.patterns;cats=merged.cats;goals=merged.goals;days=merged.days;gone=merged.gone;
       normalize();saveLocal();render();
       if(canon(merged)!==canon(remote)){
         await gh('/gists/'+sync.gistId,{method:'PATCH',body:JSON.stringify({files:{[GIST_FILE]:{content:JSON.stringify({app:'daily-routine',version:2,...merged})}}})});
@@ -1702,7 +1814,7 @@ async function connect(token){
     const user=await gh('/user',{},token);
     let gist=null;
     for(let page=1;page<=5&&!gist;page++){const list=await gh('/gists?per_page=100&page='+page,{},token);gist=list.find(x=>x.description===GIST_DESC&&x.files&&x.files[GIST_FILE]);if(list.length<100)break}
-    if(!gist){gist=await gh('/gists',{method:'POST',body:JSON.stringify({description:GIST_DESC,public:false,files:{[GIST_FILE]:{content:JSON.stringify({app:'daily-routine',version:2,tasks,library,patterns,cats,days,gone})}}})},token)}
+    if(!gist){gist=await gh('/gists',{method:'POST',body:JSON.stringify({description:GIST_DESC,public:false,files:{[GIST_FILE]:{content:JSON.stringify({app:'daily-routine',version:2,tasks,library,patterns,cats,goals,days,gone})}}})},token)}
     sync={token,gistId:gist.id,login:user.login,last:0};saveSync();
     $('tokInput').value='';
     await syncNow();
@@ -1721,7 +1833,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()}
 setInterval(()=>{if(!document.hidden)syncNow()},120000);
 
 /* boot */
-const local=lsLoad();tasks=local.tasks||[];days=local.days||{};library=local.library||[];gone=local.gone||{};patterns=local.patterns||[];cats=Array.isArray(local.cats)?local.cats:[];seeded=!!local.seeded;lastBackup=local.lastBackup||'';
+const local=lsLoad();tasks=local.tasks||[];days=local.days||{};library=local.library||[];gone=local.gone||{};patterns=local.patterns||[];cats=Array.isArray(local.cats)?local.cats:[];goals=Array.isArray(local.goals)?local.goals:[];seeded=!!local.seeded;lastBackup=local.lastBackup||'';
 if(!seeded){for(const p of SEED_PATTERNS)if(!patterns.some(x=>x.id===p.id)&&!gone[p.id])patterns.push(JSON.parse(JSON.stringify(p)));seeded=true}
 migratePlans(!local.v2);normalize();saveLocal();
 route();

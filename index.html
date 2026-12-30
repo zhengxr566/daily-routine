@@ -792,9 +792,16 @@ html.locked{overflow:hidden}
 .gwrap{isolation:isolate}
 .gb,.inl{scroll-margin:70px 0 96px}
 /* life goals stay pinned under the title while the years scroll by; a long list scrolls inside */
-.gyear[data-y=life]{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--tbh,52px) - 1px);z-index:5;background:var(--bg);padding:2px 0 10px;margin-block:-2px -10px;box-shadow:0 10px 10px -10px rgba(36,38,31,.22)}
+.gyear[data-y=life]{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--tbh,52px) - 1px);z-index:5;background:var(--bg);padding:2px 0 0;margin-block:-2px -10px;box-shadow:0 10px 10px -10px rgba(36,38,31,.22)}
 .gyear[data-y=life] .gwrap{max-height:38vh;max-height:38svh;overflow-y:auto}
-.gyear[data-y=life] thead{position:sticky;top:0;z-index:5}
+.gwrap thead{position:sticky;top:0;z-index:5}
+/* the bar under a table sets how tall it is */
+.gsize{height:12px;display:grid;place-items:center;cursor:ns-resize;touch-action:none;border-radius:4px;outline-offset:-2px}
+.gsize::before{content:"";width:36px;height:4px;border-radius:2px;background:var(--line-2);transition:background .15s,width .15s}
+.gsize:hover::before,.gsize.on::before{background:var(--accent);width:56px}
+.gyear:not([data-y=life]) .gsize{margin-bottom:-10px}
+.sizing,.sizing *{cursor:ns-resize!important;user-select:none;-webkit-user-select:none}
+@media (hover:none){.gsize{height:18px}.gsize::before{width:44px}}
 .gyear:not([data-y=life]){scroll-margin-top:calc(var(--tbh,52px) + var(--lifeh,0px) + 12px)}
 .gyear:not([data-y=life]) :is(.gb,.inl,textarea,button,input){scroll-margin-top:calc(var(--tbh,52px) + var(--lifeh,0px) + 12px)}
 @media (max-height:520px){.gyear[data-y=life]{position:static}#goalPage{--lifeh:0px!important}}
@@ -1587,7 +1594,7 @@ const gCol=g=>{for(let x=g,i=0;x&&i<6;x=goalOf(x.parent),i++)if(GCOL[x.hue])retu
 function renderGoals(){
   if(gEdit&&gEdit.el.isConnected)return;
   if($('goalPage').hidden)return;
-  if(gDrag||(gRow&&gRow.live))return;
+  if(gDrag||gSize||(gRow&&gRow.live))return;
   gColors();
   try{localStorage.setItem('routine.gopen',JSON.stringify(gOpen))}catch(_){} // which years are folded, kept for next time
   const el=elm,t=todayKey(),nowW=monday(t),thisY=weekYear(nowW);
@@ -1595,7 +1602,7 @@ function renderGoals(){
   for(const b of $('gTabs').children)b.setAttribute('aria-selected',(b.dataset.v==='fit')===gFit?'true':'false');
   const box=$('gTables'),keep={};for(const w of box.querySelectorAll('.gwrap'))keep[w.dataset.y]=w.scrollLeft;
   box.style.minHeight=box.offsetHeight+'px'; // hold the page's height while redrawing so it doesn't jump
-  const lw=box.querySelector('.gwrap[data-y=life]'),lifeTop=lw?lw.scrollTop:0;box.textContent='';
+  const keepTop={};for(const w of box.querySelectorAll('.gwrap'))keepTop[w.dataset.y]=w.scrollTop;box.textContent='';
   const check=g=>{const c=el('input','chk');c.type='checkbox';c.checked=!!g.done;c.dataset.id=g.id;c.setAttribute('aria-label','完成 '+g.title);c.onchange=()=>gSetDone(g.id,c.checked);return c};
   const btn=(cls,txt,fn)=>{const b=el('button',cls,txt);b.type='button';b.onclick=fn;return b};
   const dots=g=>{const b=btn('gdots','⋯',()=>openGoal(g.id));b.title='日期、上级目标、备注、删除';b.setAttribute('aria-label',g.title+' 的更多设置');return b};
@@ -1620,7 +1627,7 @@ function renderGoals(){
       for(const k in g.plan||{}){const r=gBox(g,k,'life',LY,k,boxEnd(k,g.plan[k]),g.plan[k]);if(r)m[LY[r[1]]].append(r[0])}
       Y.append(tr)}
     const ar=el('tr','addr'),at=el('td','stick'),rest=el('td');at.append(btn('gadd','＋ 添加人生目标',()=>addGoalRow('life')));rest.colSpan=LY.length;ar.append(at,rest);Y.append(ar);
-    T.append(Y);wrap.append(T);L.append(wrap);wrap.scrollTop=lifeTop;
+    T.append(Y);wrap.append(T);L.append(wrap);sizeBar(wrap);wrap.scrollTop=keepTop.life||0;
     const i=LY.indexOf(ty);wrap.scrollLeft=gScroll?(T.offsetWidth-h1.offsetWidth)/LY.length*i:keep.life||0}
   // one table per year: every year that has goals, plus this year and the next
   const ys=new Set([thisY,thisY+1]),byYear={};
@@ -1662,7 +1669,7 @@ function renderGoals(){
       for(const [r,P] of [[tr,g.plan||{}],[t2,P2]])if(Object.keys(P).some(k=>(P[k].n||1)*5<P[k].t.length+(P[k].d?1:0)))r.classList.add('two');
       Y.append(t2)}
     const ar=el('tr','addr'),at=el('td','stick');at.append(btn('gadd','＋ 添加目标',()=>addGoalRow(y)));const rest=el('td');rest.colSpan=W.length;ar.append(at,rest);Y.append(ar);
-    T.append(Y);wrap.append(T);sec.append(wrap);
+    T.append(Y);wrap.append(T);sec.append(wrap);sizeBar(wrap);wrap.scrollTop=keepTop[y]||0;
     // keep the sideways position, or bring this week into view on arrival
     const i=W.indexOf(nowW),c1=h1.offsetWidth;
     wrap.scrollLeft=gScroll?(i>=0?(T.offsetWidth-c1)/W.length*(i-1):0):keep[y]||0}
@@ -1829,6 +1836,24 @@ function dragEnd(e,ok){const D=gDrag;if(!D||(e&&e.pointerId!==D.pid))return;clea
 document.addEventListener('pointerup',e=>dragEnd(e,true));document.addEventListener('pointercancel',e=>dragEnd(e,false));
 document.addEventListener('touchmove',e=>{if(gDrag&&gDrag.live)e.preventDefault()},{passive:false});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&gDrag)dragEnd(null,false)});
+/* drag the bar under a table to set its height; what doesn't fit scrolls inside. Kept per table on this device.
+   Pulled down to its full content it grows with the content again; a double click brings back the usual height. */
+let gSize=null,gHeights={};try{gHeights=JSON.parse(localStorage.getItem('routine.gheight')||'{}')||{}}catch(_){}
+const FULL=99999,natural=w=>w.querySelector('table').offsetHeight+w.offsetHeight-w.clientHeight;
+function setHeight(w){const h=gHeights[w.dataset.y];w.style.maxHeight=h?w.dataset.y==='life'?'min('+h+'px,72vh)':h>=FULL?'none':h+'px':'';w.style.overflowY=h&&h<FULL?'auto':''}
+function saveHeight(w,h){const y=w.dataset.y;if(h==null)delete gHeights[y];else gHeights[y]=h>=natural(w)-4?FULL:Math.round(Math.max(110,h));
+  try{localStorage.setItem('routine.gheight',JSON.stringify(gHeights))}catch(_){}setHeight(w);pinSize()}
+function sizeBar(w){const b=elm('div','gsize'),step=d=>saveHeight(w,w.offsetHeight+d);setHeight(w);
+  b.tabIndex=0;b.setAttribute('role','separator');b.setAttribute('aria-orientation','horizontal');b.setAttribute('aria-label',(w.dataset.y==='life'?'人生目标':w.dataset.y+' 年')+'表格的高度');b.title='上下拖动调整表格高度，双击恢复默认';
+  b.onpointerdown=e=>{if(e.button>0||gSize||gDrag||gRow)return;e.preventDefault();if(gEdit)gEdit.end(true,true);gSize={w,b,y0:e.clientY,h0:w.offsetHeight,pid:e.pointerId,moved:false};try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');document.body.classList.add('sizing')};
+  b.ondblclick=()=>saveHeight(w,null);
+  b.onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();step(e.key==='ArrowDown'?24:-24)}};
+  w.after(b)}
+document.addEventListener('pointermove',e=>{const D=gSize;if(!D||e.pointerId!==D.pid)return;const d=e.clientY-D.y0;if(!D.moved&&Math.abs(d)<3)return;D.moved=true;
+  D.h=Math.max(110,Math.min(natural(D.w),D.h0+d));if(D.w.dataset.y==='life')D.h=Math.min(D.h,innerHeight*.72);D.w.style.overflowY='auto';D.w.style.maxHeight=D.h+'px'});
+function sizeEnd(e,ok){const D=gSize;if(!D||(e&&e.pointerId!==D.pid))return;gSize=null;D.b.classList.remove('on');document.body.classList.remove('sizing');if(ok&&D.moved)saveHeight(D.w,D.h);else setHeight(D.w);render()}
+document.addEventListener('pointerup',e=>sizeEnd(e,true));document.addEventListener('pointercancel',e=>sizeEnd(e,false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&gSize)sizeEnd(null,false)});
 /* drag a goal's name up or down to change the order; it moves among the goals of the same level, with everything under it.
    With a finger: press the name first. On the keyboard: Alt + up / down. */
 let gRow=null;
@@ -1852,8 +1877,9 @@ function rowMove(){const D=gRow,B=D.sibs.map(r=>[r.getBoundingClientRect().top,b
   const same=D.pos===D.pos0,own=D.tr.getBoundingClientRect().top,y=same?own:D.pos<B.length&&D.pos<D.pos0?B[D.pos][0]:B[D.pos-1][1];
   D.line.style.top=y-D.wrap.getBoundingClientRect().top+D.wrap.scrollTop-1+'px';D.line.hidden=same}
 function rowScroll(){const D=gRow;if(!D||!D.live)return;const r=D.wrap.getBoundingClientRect(),inner=D.wrap.scrollHeight>D.wrap.clientHeight+2,life=D.wrap.dataset.y==='life',l=document.querySelector('.gyear[data-y=life]'),
-    top=life?r.top+60:Math.max(0,l?l.getBoundingClientRect().bottom:0,document.querySelector('#goalPage .topbar').getBoundingClientRect().bottom)+24,bot=life?r.bottom-24:innerHeight-(innerWidth<1000?110:40),d=D.y<top?-7:D.y>bot?7:0;
-  if(d&&Math.abs(D.y-D.y0)>8){if(life){if(inner)D.wrap.scrollTop+=d}else if(d<0?r.top<top:r.bottom>bot)window.scrollBy(0,d);rowMove()}
+    lim=Math.max(0,l?l.getBoundingClientRect().bottom:0,document.querySelector('#goalPage .topbar').getBoundingClientRect().bottom)+24,low=innerHeight-(innerWidth<1000?110:40),
+    top=life?r.top+60:inner?Math.max(lim,r.top+70):lim,bot=life?r.bottom-24:inner?Math.min(low,r.bottom-24):low,d=D.y<top?-7:D.y>bot?7:0;
+  if(d&&Math.abs(D.y-D.y0)>8){const s=D.wrap.scrollTop;if(inner)D.wrap.scrollTop+=d;if(!life&&D.wrap.scrollTop===s&&(d<0?r.top<lim:r.bottom>low))window.scrollBy(0,d);rowMove()}
   requestAnimationFrame(rowScroll)}
 function rowEnd(ok){const D=gRow;if(!D)return;clearTimeout(D.timer);gRow=null;if(!D.live)return;gDragged=now();
   D.line.remove();for(const r of D.block)r.classList.remove('lift');document.body.classList.remove('sorting');

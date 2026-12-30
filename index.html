@@ -877,7 +877,7 @@ tr.drag .gd{color:var(--accent);font-weight:600}
 .go.ok{opacity:.65}
 .gb.drag~.go,.gb.typing~.go{visibility:hidden}
 .gt.yr{--cw:66px}
-.gt.yr th.sub{font-size:12px}
+.gt.yr th.sub{font-size:12px}.gt.yr th.mo{padding-inline:3px}
 @media (max-width:999px){.gb textarea{font-size:16px;padding-bottom:26px;width:calc(100%/.75);flex:none;transform:scale(.75);transform-origin:0 0}}
 /* sidebar folds down to its icons */
 .sbtn{border:0;background:none;color:var(--muted);width:32px;height:32px;border-radius:7px;cursor:pointer;display:grid;place-items:center;padding:0;flex:none;margin-left:auto}
@@ -1645,7 +1645,8 @@ function renderGoals(){
   if(lOpen){const wrap=el('div','gwrap'),T=el('table','gt yr');wrap.dataset.y='life';T.style.setProperty('--n',LY.length);
     const cg=el('colgroup');cg.append(el('col','c1'));for(let i=0;i<LY.length;i++)cg.append(el('col'));T.append(cg);
     const H=el('thead'),r1=el('tr'),r2=el('tr'),h1=el('th','h1 stick','人生目标');h1.rowSpan=2;{const b=btn('birth'+(me.birth?'':' ask'),me.birth?me.birth+' 年生':'填出生年份',()=>editBirth());b.title='用来显示每一年的年龄，点一下修改';h1.append(b)}r1.append(h1);let last='',cell=null;
-    for(const y of LY){const d=y.slice(0,3),c='m'+(+d%2);if(d!==last){cell=el('th','mo '+c);cell.colSpan=1;cell.append(el('span','',d+'0 年代'));r1.append(cell);last=d}else cell.colSpan++;
+    // five years make a stage: 31–35, 36–40 … by age, or by calendar year until the birth year is known
+    for(const y of LY){const d=Math.ceil((me.birth?y-me.birth:+y)/5),c='m'+d%2;if(d!==last){cell=el('th','mo '+c);cell.colSpan=1;cell.append(el('span','',(d?d*5-4:0)+'–'+d*5+(me.birth?' 岁':'')));r1.append(cell);last=d}else cell.colSpan++;
       const s=el('th','sub '+c+(y===ty?' now':''),y);s.append(el('small','',!me.birth?'– 岁':y<me.birth?'':(y-me.birth)+' 岁'));r2.append(s)}
     H.append(r1,r2);T.append(H);const Y=el('tbody');
     for(const g of lives){const tr=el('tr',g.done?'is-done':''),td=el('td','stick'),nm=el('div','gname'),o=btn('gopen','',()=>editTitle(g.id,'life')),gt=el('div','gtx'),mine=subs.filter(x=>gRoot(x)===g),sm=el('small'),_=Object.assign(tr.dataset,{id:g.id,up:g.done?'done':'',d:0}),_c=tr.style.setProperty('--gc',gCol(g)),K=Object.keys(g.plan||{}).sort();

@@ -651,13 +651,6 @@ li+li::before{left:42px;right:12px}
 .gsec .fold{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;display:flex;align-items:center;gap:6px;border-radius:4px}
 .gsec .fold::after{content:"";width:6px;height:6px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);margin-left:4px;transition:transform .2s var(--ease)}
 .gsec .fold[aria-expanded="true"]::after{transform:translateY(-2px) rotate(45deg)}
-.lifes{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
-.life{display:flex;align-items:flex-start;gap:10px;background:var(--surface);border-radius:var(--r-md);box-shadow:var(--sh-1);padding:10px 12px;min-width:0}
-.life .chk{margin-top:2px}
-.life .gopen{flex:1}
-.life b{display:block;font-size:14.5px;font-weight:600;line-height:1.4}
-.life small{display:block;font-size:12px;color:var(--muted);line-height:1.45}
-.life.is-done b{color:var(--done)}
 .gopen{border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer;border-radius:4px;min-width:0;overflow-wrap:anywhere}
 .gopen:hover b,.gname .gopen:hover>span{color:var(--accent)}
 .gwrap{position:relative;overflow-x:auto;overscroll-behavior-x:contain;border-radius:var(--r-md);background:var(--surface);box-shadow:var(--sh-1);scrollbar-width:thin}
@@ -681,38 +674,12 @@ li+li::before{left:42px;right:12px}
 .gname small{display:block;color:var(--muted);font-size:11px;font-weight:400;font-variant-numeric:tabular-nums}
 .gname small.late{color:var(--today)}
 .gt tr.is-done .gopen>span{color:var(--done)}
-/* a week in a goal's row: tinted while the goal runs, solid once there is a plan */
-.gt td.w{border-right:1px solid var(--line)}
-.gt td.w.now{box-shadow:inset 1.5px 0 0 var(--today)}
-.wp{display:block;width:100%;height:100%;min-height:45px;border:0;background:none;padding:3px;cursor:pointer;font:500 12px/1.3 var(--f-body);color:var(--fg);text-align:left}
-.wp i{display:grid;place-items:center;height:100%;min-height:38px;border-radius:5px;font-style:normal;color:transparent;transition:background-color .15s,color .15s}
-.wp:hover i{background:var(--surface-2);color:var(--muted)}
-.on .wp{padding-inline:0}
-.on .wp i{border-radius:0;min-height:14px;height:14px;background:color-mix(in srgb,var(--gc,var(--g0)) 24%,#fff)}
-.on.a .wp i{border-radius:4px 0 0 4px;margin-left:3px}.on.b .wp i{border-radius:0 4px 4px 0;margin-right:3px}.on.a.b .wp i{border-radius:4px}
-.on .wp:hover i{background:color-mix(in srgb,var(--gc,var(--g0)) 32%,#fff);color:var(--g0)}
-.lv-month{--gc:var(--g2)}.lv-week{--gc:var(--g1)}
-.has .wp,.on.has .wp{padding:3px}
-.has .wp i,.on.has .wp i,.has .wp:hover i,.on.has .wp:hover i{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;height:auto;min-height:38px;margin:0;border-radius:5px;background:var(--gc,var(--g0));color:#fff;padding:0 4px;border:3px solid transparent;background-clip:border-box;overflow-wrap:anywhere}
-.has .wp:hover i,.on.has .wp:hover i{filter:brightness(1.1)}
-.has.ok .wp i,.on.has.ok .wp i{background:color-mix(in srgb,var(--gc,var(--g0)) 22%,#fff);color:var(--muted)}
-.has.ok .wp i::before{content:"✓ ";color:var(--g0)}
-.gadd{border:0;background:none;color:var(--muted);font:500 13px var(--f-body);cursor:pointer;padding:4px 0;border-radius:4px}
-.gadd:hover{color:var(--accent)}
-.gt tr.addr td{height:38px}
-.fit .gt{width:100%;min-width:calc(var(--nw) + var(--n)*13px)}
-.fit .gt th.sub{font-size:9px;padding:4px 0;letter-spacing:-.03em}.fit .gt th.sub small{display:none}
-.fit .gt th.mo{padding-inline:0;font-size:11.5px}.fit .gt th.mo span{position:static}
-.fit .wp,.fit .has .wp,.fit .on.has .wp{padding-inline:0}
-.fit .has .wp i,.fit .on.has .wp i,.fit .has .wp:hover i,.fit .on.has .wp:hover i{font-size:0;padding:0;border:0;min-height:22px;height:22px;border-radius:3px;margin-inline:1px}
-.fit .wp i,.fit .wp:hover i{color:transparent}
 .gmore{align-self:center}
-.planwk{display:flex;align-items:center;gap:4px}
-.planwk b{flex:1;text-align:center;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
 @container (max-width:760px){
   .gbar{flex-wrap:wrap}
   .gt{--nw:138px;--cw:84px}
   .fit .gt{--cw:0px}
+  .fit .gt.yr,.gt.yr{--cw:58px}
   .gt td.stick{padding:6px 8px}.gname{gap:6px}.gname .gopen{font-size:13px}
   .gt .gname{padding-left:0!important}
 }
@@ -819,40 +786,81 @@ html.locked{overflow:hidden}
 .gname .gopen{display:block;font-size:13px;line-height:1.35;cursor:text}
 .gname small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gdots{border:0;background:none;color:var(--muted);width:22px;height:22px;border-radius:5px;padding:0;cursor:pointer;font:700 13px/1 var(--f-body);letter-spacing:.5px;flex:none;opacity:0}
-.gt tr:hover .gdots,.life:hover .gdots,.gdots:focus-visible{opacity:1}
+.gt tr:hover .gdots,.gdots:focus-visible{opacity:1}
 .gdots:hover{background:var(--surface-2);color:var(--fg)}
 @media (hover:none){.gdots{opacity:.7}}
-.life .gtx{flex:1;min-width:0}.life .gopen{display:block;cursor:text}
-.gt td.w{position:relative}
 .gwrap{isolation:isolate}
-.ped,.inl{scroll-margin:70px 0 96px}
-.wp{min-height:37px;padding:2px;font-size:11px;line-height:1.25;cursor:text}
-.wp i{min-height:32px}
-.has .wp,.on.has .wp{padding:2px}
-.has .wp i,.on.has .wp i,.has .wp:hover i,.on.has .wp:hover i{-webkit-line-clamp:2;min-height:33px;border-width:2px;padding:0 3px;border-radius:4px}
-.on .wp i{min-height:14px}
-.fit .wp i{min-height:22px}.fit .on .wp i{min-height:14px}
-.fit .has .wp i,.fit .on.has .wp i{min-height:22px;border:0;padding:0}
-.gh{position:absolute;top:50%;height:26px;margin-top:-13px;width:12px;z-index:2;cursor:ew-resize;touch-action:none;display:grid;place-items:center}
-.gh.l{left:-3px}.gh.r{right:-3px}
-.gh::after{content:"";width:4px;height:18px;border-radius:3px;background:var(--gc,var(--g0));box-shadow:0 0 0 1.5px #fff;opacity:0;transition:opacity .15s}
-tr:hover .gh::after,tr.drag .gh::after{opacity:1}
-@media (hover:none){.gh{width:26px;height:38px;margin-top:-19px}.gh.l{left:-10px}.gh.r{right:-10px}.gh::after{opacity:.85}}
-.fit .gh{width:8px}.fit .gh.l{left:-5px}.fit .gh.r{right:-5px}
-@media (hover:none){.fit .gh{width:20px}.fit .gh.l{left:-14px}.fit .gh.r{right:-14px}}
-tr.drag,tr.drag *{cursor:ew-resize!important;user-select:none;-webkit-user-select:none}
-tr.drag .on .wp i{background:color-mix(in srgb,var(--gc,var(--g0)) 42%,#fff)}
-tr.drag .has .wp i{background:var(--gc,var(--g0))}
-tr.drag .gd{color:var(--accent);font-weight:600}
+.gb,.inl{scroll-margin:70px 0 96px}
 .inl{width:100%;min-width:0;font:500 13px/1.35 var(--f-body);color:var(--fg);border:0;border-radius:4px;padding:3px 6px;margin:-3px -6px;background:#fff;box-shadow:0 0 0 1.5px var(--accent),0 0 0 4px var(--accent-soft);outline:none!important}
-.life .inl{font-size:14.5px;margin:0}
 .addr .inl{margin:0}
-.ped{position:absolute;z-index:6;background:#fff;border-radius:7px;box-shadow:0 0 0 1.5px var(--gc,var(--g0)),0 8px 22px -6px rgba(43,42,38,.3);padding:5px}
-.ped textarea{display:block;width:100%;border:0;outline:none!important;resize:none;background:none;font:13px/1.4 var(--f-body);color:var(--fg);padding:1px 3px}
-.pbtns{display:flex;gap:4px;margin-top:3px}
-.pbtns button{border:0;background:var(--surface-2);color:var(--muted);font:500 11.5px var(--f-body);padding:3px 8px;border-radius:4px;cursor:pointer}
-.pbtns button[aria-pressed="true"]{background:var(--accent);color:#fff}
 #wkGoals .t{cursor:text}
+/* a row is a line of text boxes: a box is as long as the weeks it covers, and the box itself is what you drag and type in */
+.gt td.w{border-right:1px solid var(--line);position:relative}
+.gt td.w.on{background:color-mix(in srgb,var(--gc,var(--g0)) 6%,transparent)}
+.gt td.w.now{box-shadow:inset 1.5px 0 0 var(--today)}
+.lv-month{--gc:var(--g2)}.lv-week{--gc:var(--g1)}
+.wp{position:absolute;inset:0;width:100%;border:0;background:none;padding:0;cursor:text;color:transparent;font-size:13px;border-radius:0}
+.wp:hover,.wp:focus-visible{background:var(--surface-2);color:var(--muted)}
+.gb{position:absolute;top:2px;bottom:2px;left:calc(var(--off,0)*(100% + 1px) + 2px);width:calc(var(--len)*(100% + 1px) - 5px);z-index:1;border-radius:5px;background:var(--gc,var(--g0));color:#fff;font:500 11.5px/1.3 var(--f-body);cursor:grab;overflow:clip;display:flex;align-items:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:box-shadow .15s,filter .15s}
+.gb:hover{filter:brightness(1.08)}
+.gb:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.gb .gl{position:sticky;left:calc(var(--nw) + 2px);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;padding:0 6px;max-width:100%}
+.gb.bare{background:color-mix(in srgb,var(--gc,var(--g0)) 15%,#fff);color:color-mix(in srgb,var(--gc,var(--g0)) 75%,#fff)}
+.gb.bare .gl{font-weight:400}
+.gb.ok{background:color-mix(in srgb,var(--gc,var(--g0)) 24%,#fff);color:color-mix(in srgb,var(--gc,var(--g0)) 80%,#000)}
+.gb.ok .gl{opacity:.75}
+.gb.cl{border-top-left-radius:0;border-bottom-left-radius:0}.gb.cr{border-top-right-radius:0;border-bottom-right-radius:0}
+.gh{position:absolute;top:0;bottom:0;width:9px;cursor:ew-resize;touch-action:none;z-index:2}
+.gh.l{left:0}.gh.r{right:0}
+.gh::after{content:"";position:absolute;top:50%;height:14px;margin-top:-7px;width:2px;border-radius:2px;background:currentColor;opacity:0;transition:opacity .15s}
+.gh.l::after{left:3px}.gh.r::after{right:3px}
+.gb:hover .gh::after,.gb.drag .gh::after{opacity:.7}
+@media (hover:none){.gh{width:15px}.gh::after{opacity:.5}}
+.gc{position:absolute;right:9px;bottom:2px;width:16px;height:16px;border:1.5px solid currentColor;border-radius:4px;background:var(--gc,var(--g0));color:#fff;font:700 10px/1 var(--f-body);padding:0;cursor:pointer;opacity:0;z-index:3;display:grid;place-items:center}
+.gc::after{content:"✓";opacity:0}
+.gb.ok .gc{background:#fff;color:var(--gc,var(--g0))}.gb.ok .gc::after{opacity:1}
+@media (hover:hover){.gb:not(.bare):hover .gc{opacity:1}}
+.gb.typing .gc{opacity:1}
+.gb.drag{cursor:grabbing;z-index:2;box-shadow:0 0 0 2px #fff,0 8px 18px -4px rgba(36,38,31,.4);filter:none;transition:none}
+.gb.typing{cursor:text;background:#fff;color:var(--fg);z-index:2;box-shadow:0 0 0 1.5px var(--gc,var(--g0)),0 0 0 4px color-mix(in srgb,var(--gc,var(--g0)) 16%,transparent);filter:none;user-select:text;-webkit-user-select:text;align-items:flex-start}
+.gb.typing .gh{display:none}
+.gb.typing .gc.yes::after{opacity:1}
+.gb.typing .gc:not(.yes)::after{opacity:0}
+.gb.typing .gc{background:#fff;color:var(--gc,var(--g0));right:3px}
+.gb textarea{display:block;width:100%;border:0;outline:none!important;resize:none;overflow:hidden;background:none;color:inherit;font:500 11.5px/1.35 var(--f-body);padding:4px 6px 18px;margin:0}
+tr.drag .gd{color:var(--accent);font-weight:600}
+.gadd{border:0;background:none;color:var(--muted);font:500 13px var(--f-body);cursor:pointer;padding:4px 0;border-radius:4px}
+.gadd:hover{color:var(--accent)}
+.fit .gt:not(.yr){width:100%;min-width:calc(var(--nw) + var(--n)*13px)}
+.fit .gt:not(.yr) th.sub{font-size:9px;padding:4px 0;letter-spacing:-.03em}.fit .gt:not(.yr) th.sub small{display:none}
+.fit .gt:not(.yr) th.mo{padding-inline:0;font-size:11.5px}.fit .gt:not(.yr) th.mo span{position:static}
+.fit .gt:not(.yr) .wp{font-size:9px}
+.fit .gt:not(.yr) .gb{left:calc(var(--off,0)*(100% + 1px));width:calc(var(--len)*(100% + 1px) - 1px)}
+.fit .gt:not(.yr) .gb.small:not(.typing) .gl{visibility:hidden}.fit .gt:not(.yr) .gb.small .gh{width:5px}.fit .gt:not(.yr) .gb.small .gh::after{display:none}.fit .gt:not(.yr) .gb.small:not(.typing) .gc{display:none}
+.fit .gt:not(.yr) .gb.typing{min-width:110px}
+.gt.yr{--cw:66px}
+.gt.yr th.sub{font-size:12px}
+@media (max-width:999px){.gb textarea{font-size:16px;padding-bottom:26px;width:calc(100%/.75);flex:none;transform:scale(.75);transform-origin:0 0}}
+/* sidebar folds down to its icons */
+.sbtn{border:0;background:none;color:var(--muted);width:32px;height:32px;border-radius:7px;cursor:pointer;display:grid;place-items:center;padding:0;flex:none;margin-left:auto}
+.sbtn:hover{background:rgba(43,42,38,.06);color:var(--fg)}
+.sbtn .ic{width:19px;height:19px}
+@media (min-width:1000px){
+  :root{--side:240px}
+  html.slim{--side:60px}
+  body{padding-left:var(--side);transition:padding-left .22s var(--ease)}
+  .bar-bottom,.bar-bottom[hidden]{width:var(--side);transition:width .22s var(--ease);overflow-x:hidden}
+  .bar-bottom .brand{white-space:nowrap;padding:0 2px 16px 8px}
+  .bar-bottom .btn{white-space:nowrap}
+  .sheet{left:calc(50% + var(--side)/2)}
+  .toast{left:calc(50% + var(--side)/2)}
+  .slim .bar-bottom,.slim .bar-bottom[hidden]{padding-inline:9px}
+  .slim .bar-bottom .brand{padding:0 0 14px;justify-content:center;font-size:0;gap:0}
+  .slim .bar-bottom .brand img{display:none}
+  .slim .sbtn{margin:0;width:42px;height:34px}
+  .slim .bar-bottom .btn,.slim #addBtn{font-size:0;gap:0;justify-content:center;padding:10px 0}
+  .slim .bar-bottom .nbadge,.slim .side-foot .savenote,.slim #addBtn span{display:none}
+}
 /* week board: an empty week is a single slim line */
 .bcol{min-height:30px;padding:2px 3px 3px}
 .bweek{padding:3px 8px}.bweek b{font-size:12.5px}.bweek span{font-size:11.5px}
@@ -884,7 +892,7 @@ tr.drag .gd{color:var(--accent);font-weight:600}
   #wBoardBox .ew>.badd::before{content:"＋";font-size:13px;line-height:20px}
   #wBoardBox .bcol.ew>.bpick{left:8px;right:auto;width:calc(100% - 16px);text-align:left}
 }
-@media (max-width:999px){.inl,.ped textarea{font-size:16px}.pbtns button{padding:6px 10px;font-size:12.5px}}
+@media (max-width:999px){.inl{font-size:16px}}
 @media (max-width:360px){.pick h1{font-size:26px}.dial{width:78px;height:78px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -992,7 +1000,7 @@ tr.drag .gd{color:var(--accent);font-weight:600}
 <main class="wrap" id="goalPage" hidden>
   <div class="topbar"><button class="back" id="goalBack" type="button">‹ 返回</button><h1>目标</h1><div class="seg" id="gTabs"><button type="button" data-v="wide">展开</button><button type="button" data-v="fit">全年</button></div><button class="ylink" id="gToday" type="button" style="margin:0">本周</button></div>
   <div id="gTables"></div>
-  <p class="note">每个年度一张表，左右滑动看全年的周。点目标名或某一周的格子直接写，回车保存，Tab 到下一周；拖目标条的两端改长短。「⋯」里可以设日期、上级目标和删除。</p>
+  <p class="note">人生目标按年份排，下面每个年度一张表按周排。点文本框或空着的周直接写，回车保存，Tab 到下一格；拖文本框移位，拖两端改长短（手机上先按住再拖）。「⋯」里可以设日期、上级目标和删除。</p>
 </main>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1009,7 +1017,7 @@ tr.drag .gd{color:var(--accent);font-weight:600}
 <symbol id="i-key" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"/></symbol>
 </defs></svg>
 <nav class="bar-bottom" id="bottomBar" aria-label="页面">
-  <div class="brand desk"><img src="icons/icon-192.png" width="26" height="26" alt="">每日 Routine</div>
+  <div class="brand desk"><img src="icons/icon-192.png" width="26" height="26" alt="">每日 Routine<button class="sbtn" id="sideBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg></button></div>
   <button class="btn ghost" type="button" data-nav="main"><svg class="ic" aria-hidden="true"><use href="#i-day"/></svg>今天</button>
   <button class="btn ghost" type="button" data-nav="week"><svg class="ic" aria-hidden="true"><use href="#i-week"/></svg>周视图</button>
   <button class="btn" id="addBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span></span></button>
@@ -1039,7 +1047,7 @@ tr.drag .gd{color:var(--accent);font-weight:600}
 
 <div class="sheet tall" id="keySheet" hidden role="dialog" aria-labelledby="keyTitle">
   <div class="sheet-head"><h3 id="keyTitle">键盘快捷键</h3><button class="x" id="keyClose" type="button">关闭</button></div>
-  <dl class="keys"><dt><kbd>1</kbd>–<kbd>6</kbd></dt><dd>切换页面（按左侧顺序）</dd><dt><kbd>N</kbd></dt><dd>添加（目标页添加目标，习惯库存习惯）</dd><dt><kbd>←</kbd><kbd>→</kbd></dt><dd>前一天 / 后一天，周视图里是上一周 / 下一周</dd><dt><kbd>T</kbd></dt><dd>回到今天 / 本周</dd><dt><kbd>Ctrl</kbd><kbd>Z</kbd></dt><dd>提示还在时，撤销刚才的删除</dd><dt><kbd>Esc</kbd></dt><dd>关闭窗口</dd></dl>
+  <dl class="keys"><dt><kbd>1</kbd>–<kbd>6</kbd></dt><dd>切换页面（按左侧顺序）</dd><dt><kbd>N</kbd></dt><dd>添加（目标页添加目标，习惯库存习惯）</dd><dt><kbd>←</kbd><kbd>→</kbd></dt><dd>前一天 / 后一天，周视图里是上一周 / 下一周</dd><dt><kbd>B</kbd></dt><dd>收起 / 展开左侧栏</dd><dt><kbd>T</kbd></dt><dd>回到今天 / 本周</dd><dt><kbd>Ctrl</kbd><kbd>Z</kbd></dt><dd>提示还在时，撤销刚才的删除</dd><dt><kbd>Esc</kbd></dt><dd>关闭窗口</dd></dl>
 </div>
 
 <div class="sheet tall" id="bkSheet" hidden role="dialog" aria-labelledby="bkTitle">
@@ -1488,10 +1496,8 @@ const yearWeeks=y=>{const out=[];for(let w=monday(y+'-01-04');weekYear(w)===y;w=
 const weekNo=mon=>Math.round(daysBetween(monday(weekYear(mon)+'-01-04'),mon)/7)+1;
 const md=k=>(+k.slice(5,7))+'/'+(+k.slice(8));
 // years a goal shows up in: where its dates or its weekly plans are
-function gYearsOf(g){const [a,b]=gDates(g),s=new Set();
-  for(let y=+a.slice(0,4);y<=+b.slice(0,4)&&s.size<30;y++){const W=yearWeeks(y);if(a<=shift(W[W.length-1],6)&&b>=W[0])s.add(y)}
-  if(!s.size)s.add(weekYear(monday(a)));
-  for(const w in g.plan||{})s.add(weekYear(w));return s}
+function gYearsOf(g){const s=new Set(),add=(a,b)=>{for(let y=weekYear(a);y<=weekYear(b)&&s.size<30;y++)s.add(y)};
+  add(...gWeeks(g));for(const k in g.plan||{})add(k,boxEnd(k,g.plan[k]));return s}
 const gPlans=g=>Object.values(g.plan||{});
 function gSetDone(id,on){const g=goalOf(id);if(!g)return;g.done=on;g.u=now();save();render();const c=document.querySelector('#gTables .chk[data-id="'+id+'"]');if(c)c.focus()}
 function setPlanText(g,w,v){const p={...(g.plan||{})};if(v&&v.t)p[w]=v;else delete p[w];g.plan=p;g.u=now()}
@@ -1512,11 +1518,25 @@ function renderGoals(){
   const subs=goals.filter(g=>g.level!=='life');
   // life goals
   const lives=goals.filter(g=>g.level==='life').sort((a,b)=>(a.done?1:0)-(b.done?1:0)||(a.at||0)-(b.at||0));
-  const L=el('section'),lh=el('div','gsec');lh.append(el('h2','','人生目标'),el('p','',lives.length?'':'想用一生去做的事。写下来，再拆成每一年的目标。'),btn('mini ghost','＋ 添加',addLife));L.append(lh);
-  if(lives.length){const G=el('div','lifes');for(const g of lives){const c=el('div','life'+(g.done?' is-done':'')),o=btn('gopen','',()=>editTitle(g.id)),gt=el('div','gtx'),mine=subs.filter(x=>gRoot(x)===g);
-      o.append(el('b','',g.title));o.dataset.title=g.id;gt.append(o);const s=[g.note,mine.length&&'下面 '+mine.length+' 个目标，完成 '+mine.filter(x=>x.done).length].filter(Boolean).join(' · ');if(s)gt.append(el('small','',s));
-      c.append(check(g),gt,dots(g));G.append(c)}L.append(G)}
-  box.append(L);
+  const L=el('section','gyear'),lh=el('div','gsec'),LY=lifeYears(),ty=String(new Date().getFullYear());L.dataset.y='life';
+  lh.append(el('h2','','人生目标'),el('p','',lives.length?'哪一年到哪一年做什么':'想用一生去做的事。写下来，再安排从哪一年到哪一年做什么。'),btn('mini ghost','＋ 10 年',()=>{lifeMore+=10;renderGoals()}));L.append(lh);
+  const cells4=(tr,g,cols,cls,tip,y)=>{const m={};for(const w of cols){const c=el('td','w'+cls(w)),x=btn('wp','＋',()=>{if(now()-gDragged>250)editPlan(g.id,w,y)});c.dataset.g=g.id;c.dataset.w=w;x.tabIndex=-1;x.title=tip(w)+'，点一下写计划';x.setAttribute('aria-label',g.title+'，'+x.title);c.append(x);m[w]=c;tr.append(c)}return m};
+  {const wrap=el('div','gwrap'),T=el('table','gt yr');wrap.dataset.y='life';T.style.setProperty('--n',LY.length);
+    const cg=el('colgroup');cg.append(el('col','c1'));for(let i=0;i<LY.length;i++)cg.append(el('col'));T.append(cg);
+    const H=el('thead'),r1=el('tr'),r2=el('tr'),h1=el('th','h1 stick','人生目标');h1.rowSpan=2;r1.append(h1);let last='',cell=null;
+    for(const y of LY){const d=y.slice(0,3),c='m'+(+d%2);if(d!==last){cell=el('th','mo '+c);cell.colSpan=1;cell.append(el('span','',d+'0 年代'));r1.append(cell);last=d}else cell.colSpan++;
+      const s=el('th','sub '+c+(y===ty?' now':''),y);s.append(el('small','',y===ty?'今年':y>ty?(y-ty)+' 年后':(ty-y)+' 年前'));r2.append(s)}
+    H.append(r1,r2);T.append(H);const Y=el('tbody');
+    for(const g of lives){const tr=el('tr',g.done?'is-done':''),td=el('td','stick'),nm=el('div','gname'),o=btn('gopen','',()=>editTitle(g.id)),gt=el('div','gtx'),mine=subs.filter(x=>gRoot(x)===g),sm=el('small'),K=Object.keys(g.plan||{}).sort();
+      o.append(el('span','',g.title));o.dataset.title=g.id;if(g.note)o.title=g.note;
+      const s=[K.length&&K[0]+' – '+K.map(k=>boxEnd(k,g.plan[k])).sort().pop(),mine.length&&'目标 '+mine.filter(x=>x.done).length+'/'+mine.length].filter(Boolean).join(' · ');
+      sm.append(el('span','gd',s||g.note||'点右边的年份写计划'));gt.append(o,sm);nm.append(check(g),gt,dots(g));td.append(nm);tr.append(td);
+      const m=cells4(tr,g,LY,y=>y===ty?' now':'',y=>y+' 年','life');
+      for(const k in g.plan||{}){const r=gBox(g,k,'life',LY,k,boxEnd(k,g.plan[k]),g.plan[k]);if(r)m[LY[r[1]]].append(r[0])}
+      Y.append(tr)}
+    const ar=el('tr','addr'),at=el('td','stick'),rest=el('td');at.append(btn('gadd','＋ 添加人生目标',()=>addGoalRow('life')));rest.colSpan=LY.length;ar.append(at,rest);Y.append(ar);
+    T.append(Y);wrap.append(T);L.append(wrap);box.append(L);
+    const i=LY.indexOf(ty);wrap.scrollLeft=gScroll?(T.offsetWidth-h1.offsetWidth)/LY.length*i:keep.life||0}
   // one table per year: every year that has goals, plus this year and the next
   const ys=new Set([thisY,thisY+1]),byYear={};
   for(let i=0;i<gYears;i++)ys.add(thisY+2+i);
@@ -1546,13 +1566,9 @@ function renderGoals(){
       const sm=el('small',late?'late':'');sm.append(el('span','gd',(late?'已过期 · ':'')+md(a)+' – '+md(b)+(pl.length?' · '+pl.filter(p=>p.d).length+'/'+pl.length:'')));
       if(root.level==='life'&&!depth){sm.append(el('span','groot',' · '+root.title));sm.title=root.title}
       gt.append(o,sm);nm.append(check(g),gt,dots(g));td.append(nm);tr.append(td);
-      const on=W.map(w=>a<=shift(w,6)&&b>=w);
-      W.forEach((w,i)=>{const p=(g.plan||{})[w],c=el('td','w'+(on[i]?' on':'')+(on[i]&&!on[i-1]?' a':'')+(on[i]&&!on[i+1]?' b':'')+(p?' has':'')+(p&&p.d?' ok':'')+(w===nowW?' now':'')),x=btn('wp','',()=>{if(now()-gDragged>250)editPlan(g.id,w)});c.dataset.g=g.id;c.dataset.w=w;
-        if(on[i])x.onpointerdown=e=>{if(e.pointerType==='mouse')gDragStart(e,g.id,y,'move')};
-        const hd=m=>{const h=el('span','gh '+m);h.title='拖动改'+(m==='l'?'开始':'结束')+'时间';h.onpointerdown=e=>gDragStart(e,g.id,y,m);c.append(h)};
-        const n='第 '+weekNo(w)+' 周（'+md(w)+' – '+md(shift(w,6))+'）';x.title=n+(p?'\n'+(p.d?'✓ ':'')+p.t:'\n点一下写这周的计划');x.setAttribute('aria-label',g.title+'，'+n+(p?'：'+p.t+(p.d?'，已完成':''):'：没有计划'));
-        x.append(el('i','',p?p.t:on[i]?'':'＋'));c.append(x);
-        if(on[i]&&!on[i-1]&&(+a.slice(0,4)===y||monday(a)===w))hd('l');if(on[i]&&!on[i+1]&&(+b.slice(0,4)===y||monday(b)===w))hd('r');tr.append(c)});
+      const [gs,ge]=gWeeks(g),cells=cells4(tr,g,W,w=>(w>=gs&&w<=ge?' on':'')+(w===nowW?' now':''),w=>'第 '+weekNo(w)+' 周',y);
+      const put=r=>{if(r)cells[W[r[1]]].append(r[0])};
+      if(pl.length)for(const k in g.plan)put(gBox(g,k,y,W,k,boxEnd(k,g.plan[k]),g.plan[k]));else put(gBox(g,'',y,W,gs,ge,null));
       Y.append(tr)}
     const ar=el('tr','addr'),at=el('td','stick');at.append(btn('gadd','＋ 添加目标',()=>addGoalRow(y)));const rest=el('td');rest.colSpan=W.length;ar.append(at,rest);Y.append(ar);
     T.append(Y);wrap.append(T);sec.append(wrap);
@@ -1584,71 +1600,114 @@ function editField(f,{commit,key,el}){
 function editInline(node,value,commit,max){const f=elm('input','inl');f.value=value;f.maxLength=max||60;f.setAttribute('aria-label','修改文字');node.replaceWith(f);editField(f,{commit})}
 const retitle=g=>v=>{if(!v||v===g.title)return '';g.title=v;g.u=now();return '已改名'};
 function editTitle(id){if(gEdit)gEdit.end(true,true);renderGoals();const g=goalOf(id),n=document.querySelector('#gTables [data-title="'+id+'"]');if(g&&n)editInline(n,g.title,retitle(g))}
-// a goal's plan for one week, typed right on the table
-function editPlan(id,w){
+/* text boxes on a goal's row. A box covers p.n weeks (1 when missing), from the Monday it is stored under. */
+// Life goals use the same boxes with years as columns: their keys are years ('2027') and p.n counts years.
+const WU={add:(k,n)=>shift(k,7*n),diff:(a,b)=>Math.round(daysBetween(a,b)/7),label:(s,e)=>md(s)+' – '+md(shift(e,6)),unit:' 周',sec:w=>weekYear(w),cols:y=>yearWeeks(y)};
+const YU={add:(k,n)=>String(+k+n),diff:(a,b)=>b-a,label:(s,e)=>s===e?s+' 年':s+' – '+e+' 年',unit:' 年',sec:()=>'life',cols:()=>lifeYears()};
+const UK=k=>k.length===4?YU:WU;
+const boxEnd=(k,p)=>UK(k).add(k,(p&&p.n||1)-1);
+let lifeMore=0;
+function lifeYears(){const y=new Date().getFullYear();let lo=y,hi=y+11;
+  for(const g of goals)if(g.level==='life')for(const k in g.plan||{}){lo=Math.min(lo,+k);hi=Math.max(hi,+boxEnd(k,g.plan[k])+2)}
+  return Array.from({length:hi+lifeMore-lo+1},(_,i)=>String(lo+i))}
+const planAt=(g,w)=>Object.keys(g.plan||{}).find(k=>k<=w&&w<=boxEnd(k,g.plan[k]));
+// first and last week column of a goal's dates; a goal from 1/1 to 12/31 stays inside its own year
+function gWeeks(g){const [a,b]=gDates(g);let s=monday(a),e=monday(b);
+  if(weekYear(s)<+a.slice(0,4)){const x=shift(s,7);if(x<=e)s=x}
+  if(weekYear(e)>+b.slice(0,4)){const x=shift(e,-7);if(x>=s)e=x}
+  return [s,e]}
+const wkStart=w=>{const y=weekYear(w)+'-01-01';return w<y?y:w},wkEnd=w=>{const e=shift(w,6),y=weekYear(w)+'-12-31';return e>y?y:e};
+// change a goal's boxes; its start and end follow the outermost boxes when they sat on them, or when a box now sticks out
+function changePlan(g,fn){
+  const ends=()=>{const K=Object.keys(g.plan||{});return K.length?[K.reduce((x,k)=>k<x?k:x),K.map(k=>boxEnd(k,g.plan[k])).reduce((x,k)=>k>x?k:x)]:null};
+  const [gs,ge]=gWeeks(g),o=ends(),p={...(g.plan||{})};let [a,b]=gDates(g);fn(p);g.plan=p;g.u=now();const n=ends();if(!n||g.level==='life')return;
+  if(n[0]<gs||(o&&o[0]===gs&&n[0]!==gs))a=wkStart(n[0]);if(n[1]>ge||(o&&o[1]===ge&&n[1]!==ge))b=wkEnd(n[1]);
+  if(a<=b){g.start=a;g.end=b;g.period=gPeriod(g.level,a)}}
+// the box as drawn in year y; key '' is the still empty box of a goal without any plan
+function gBox(g,key,y,W,s,e,p){
+  const last=W[W.length-1];if(e<W[0]||s>last)return null;
+  const i0=s<W[0]?0:W.indexOf(s),i1=e>last?W.length-1:W.indexOf(e),el=elm('div','gb'+(p?p.d?' ok':'':' bare')+(s<W[0]?' cl':'')+(e>last?' cr':'')+(i1-i0<4?' small':''));
+  el.tabIndex=0;el.setAttribute('role','button');el.dataset.g=g.id;el.dataset.k=key;el.style.setProperty('--len',i1-i0+1);
+  const u=UK(s),when=u.label(s,e)+'，'+(u.diff(s,e)+1)+u.unit;el.title=(p?p.t+'\n':'')+when+'\n点一下写字，拖动移位，拖两端改长短';el.setAttribute('aria-label',g.title+'：'+(p?p.t+(p.d?'（已完成）':''):'还没写计划')+'，'+when);
+  el.append(elm('span','gl',p?(p.d?'✓ ':'')+p.t:'写计划…'));
+  for(const m of [s>=W[0]&&'l',e<=last&&'r'])if(m){const h=elm('span','gh '+m);h.onpointerdown=ev=>boxDown(ev,el,g.id,key,y,m);el.append(h)}
+  if(p){const c=elm('button','gc');c.type='button';c.tabIndex=-1;c.title=p.d?'改为未完成':'完成';c.setAttribute('aria-label',c.title);c.onpointerdown=ev=>{ev.stopPropagation();ev.preventDefault()};
+    c.onclick=ev=>{ev.stopPropagation();if(el.classList.contains('typing')){el.dispatchEvent(new Event('tick'));return}const x=goalOf(g.id);setPlanText(x,key,{...x.plan[key],d:!p.d});save();render()};el.append(c)}
+  el.onpointerdown=ev=>boxDown(ev,el,g.id,key,y,'move');el.oncontextmenu=ev=>{if(!el.classList.contains('typing'))ev.preventDefault()};
+  el.onclick=()=>{if(!el.classList.contains('typing')&&now()-gDragged>250)editPlan(g.id,s<W[0]?W[0]:s,y)};
+  el.onkeydown=ev=>{if(ev.target===el&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();ev.stopPropagation();editPlan(g.id,s<W[0]?W[0]:s,y)}};
+  return [el,i0]}
+// type right inside the box; clicking an empty week starts a new box there
+function editPlan(id,w,y=UK(w).sec(w)){
   if(gEdit)gEdit.end(true,true);renderGoals();
-  const g=goalOf(id),td=document.querySelector('.w[data-g="'+id+'"][data-w="'+w+'"]');if(!g||!td)return;
-  const wrap=td.closest('.gwrap'),nw=wrap.querySelector('.stick').offsetWidth,o=(g.plan||{})[w],rest=planRest(g,w).length;let d=!!(o&&o.d),fill=false;
-  if(td.offsetLeft-nw<wrap.scrollLeft)wrap.scrollLeft=td.offsetLeft-nw-4;else if(td.offsetLeft+td.offsetWidth>wrap.scrollLeft+wrap.clientWidth)wrap.scrollLeft=td.offsetLeft+td.offsetWidth-wrap.clientWidth+4;
-  const box=elm('div','ped lv-'+g.level),f=elm('textarea'),bar=elm('div','pbtns');f.maxLength=200;f.rows=2;f.value=o?o.t:'';f.placeholder='第 '+weekNo(w)+' 周要做什么';f.setAttribute('aria-label',g.title+'，第 '+weekNo(w)+' 周的计划');
-  const tog=(txt,get,set,tip)=>{const b=elm('button','',txt);b.type='button';b.title=tip;b.tabIndex=-1;b.setAttribute('aria-pressed',get()?'true':'false');b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{set();b.setAttribute('aria-pressed',get()?'true':'false');f.focus()};bar.append(b)};
-  tog('✓ 完成',()=>d,()=>{d=!d},'这周的计划已完成');if(rest)tog('铺到结束',()=>fill,()=>{fill=!fill},'后面 '+rest+' 个空着的周也用这个计划');
-  box.append(f,bar);wrap.append(box);
-  const W=Math.min(Math.max(td.offsetWidth,190),wrap.clientWidth-8);box.style.width=W+'px';
-  box.style.left=Math.max(wrap.scrollLeft+4,Math.min(td.offsetLeft,wrap.scrollLeft+wrap.clientWidth-W-4))+'px';
-  box.style.top=Math.max(0,Math.min(td.offsetTop,wrap.clientHeight-box.offsetHeight-2))+'px';
-  setTimeout(()=>{if(box.isConnected)box.scrollIntoView({block:'nearest',inline:'nearest'})},0);
-  editField(f,{el:box,commit:v=>{let n=0;
-      if((o?o.t:'')!==v||(v&&!!(o&&o.d)!==d)){setPlanText(g,w,v?{t:v,d}:null);n=1}
-      if(v&&fill)for(const x of planRest(g,w)){setPlanText(g,x,{t:v,d:false});n++}
-      return n>1?'已写好 '+n+' 周的计划':n?(v?true:'已清空这周的计划'):''},
-    key:(e,end)=>{if(e.key!=='Tab')return false;const x=shift(w,e.shiftKey?-7:7);if(weekYear(x)!==weekYear(w))return false;e.preventDefault();end(true,true);editPlan(id,x);return true}})}
-const planRest=(g,w)=>{const b=gDates(g)[1],out=[];for(let x=shift(w,7);x<=b&&out.length<520;x=shift(x,7))if(!(g.plan||{})[x])out.push(x);return out};
+  const g=goalOf(id),sec=document.querySelector('.gyear[data-y="'+y+'"]');if(!g||!sec)return;
+  const has=gPlans(g).length,[gs,ge]=gWeeks(g),k=planAt(g,w),u=UK(w),bare=!has&&u===WU&&w>=gs&&w<=ge,s=k||(bare?gs:w),o=k&&g.plan[k],e=o?boxEnd(k,o):bare?ge:w,W=u.cols(y);
+  let el=sec.querySelector('.gb[data-g="'+id+'"][data-k="'+(k||'')+'"]');
+  if(!el||(!k&&!bare)){const r=gBox(g,'new',y,W,s,e,null),td=sec.querySelector('.w[data-g="'+id+'"][data-w="'+w+'"]');if(!r||!td)return;el=r[0];td.append(el)}
+  const td=el.closest('td'),wrap=el.closest('.gwrap'),nw=wrap.querySelector('.stick').offsetWidth,f=elm('textarea');let d=!!(o&&o.d);
+  const L=td.offsetLeft,R=L+el.offsetWidth;if(L-nw<wrap.scrollLeft&&R-nw<wrap.scrollLeft+60||L>wrap.scrollLeft+wrap.clientWidth-50)wrap.scrollLeft=L-nw-4;else if(R>wrap.scrollLeft+wrap.clientWidth&&R-L<wrap.clientWidth-nw)wrap.scrollLeft=R-wrap.clientWidth+6;
+  f.maxLength=200;f.rows=1;f.value=o?o.t:'';f.placeholder='写计划';f.setAttribute('aria-label',g.title+'，'+u.label(s,e)+' 的计划');
+  el.classList.remove('ok','bare');el.classList.add('typing');el.querySelector('.gl').replaceWith(f);
+  // a long box keeps the text where it can be seen; the row grows with the text
+  const z=innerWidth<1000?.75:1,vis=Math.max(0,wrap.scrollLeft+nw-L);if(vis)f.style.marginLeft=vis+'px';
+  const grow=()=>{f.style.height='0';const h=Math.max(34,Math.ceil(f.scrollHeight*z));f.style.height=h/z+'px';td.style.height=h+4+'px'};f.addEventListener('input',grow);
+  const c=el.querySelector('.gc'),mark=()=>{if(c)c.classList.toggle('yes',d)};mark();el.addEventListener('tick',()=>{d=!d;mark();f.focus()});
+  editField(f,{el,commit:v=>{
+      if((o?o.t:'')===v&&(!v||!!(o&&o.d)===d))return '';
+      if(!v){changePlan(g,p=>{delete p[k]});return '已删除这个计划'}
+      const n=u.diff(s,e)+1;changePlan(g,p=>{p[s]={...(o||{}),t:v,d,...(n>1?{n}:{})}});return true},
+    key:(ev,end)=>{if(ev.key!=='Tab')return false;const x=ev.shiftKey?u.add(s,-1):u.add(e,1);if(!W.includes(x))return false;ev.preventDefault();end(true,true);editPlan(id,x,y);return true}});
+  grow();f.setSelectionRange(f.value.length,f.value.length)}
 // type a new goal in the last row; Enter adds it and keeps the row open for the next one
 function addGoalRow(y){
-  if(gEdit)gEdit.end(true,true);gOpen[y]=true;renderGoals();const b=document.querySelector('.gyear[data-y="'+y+'"] .gadd');if(!b)return;
-  const f=elm('input','inl');f.placeholder='写目标，回车添加';f.maxLength=60;f.setAttribute('aria-label',y+' 年的新目标');b.replaceWith(f);let again=false;
-  editField(f,{commit:v=>{if(!v)return '';const [s,e]=gSpan('year',y+'-06-01');goals.push({id:'g'+uid(),level:'year',period:String(y),parent:'',title:v,note:'',start:s,end:e,done:false,at:now(),u:now()});return true},
+  const life=y==='life';if(gEdit)gEdit.end(true,true);gOpen[y]=true;renderGoals();const b=document.querySelector('.gyear[data-y="'+y+'"] .gadd');if(!b)return;
+  const f=elm('input','inl');f.placeholder=life?'写人生目标，回车添加':'写目标，回车添加';f.maxLength=60;f.setAttribute('aria-label',life?'新的人生目标':y+' 年的新目标');b.replaceWith(f);
+  editField(f,{commit:v=>{if(!v)return '';if(life){goals.push({id:'g'+uid(),level:'life',period:'',parent:'',title:v,note:'',done:false,at:now(),u:now()});return true}const [s,e]=gSpan('year',y+'-06-01');goals.push({id:'g'+uid(),level:'year',period:String(y),parent:'',title:v,note:'',start:s,end:e,done:false,at:now(),u:now()});return true},
     key:(e,end)=>{if(e.key!=='Enter'||!f.value.trim())return false;e.preventDefault();end(true,true);render();addGoalRow(y);return true}});f.scrollIntoView({block:'nearest'})}
-function addLife(){
-  if(gEdit)gEdit.end(true,true);renderGoals();const c=elm('div','life'),f=elm('input','inl');f.placeholder='写人生目标，回车保存';f.maxLength=60;f.setAttribute('aria-label','新的人生目标');c.append(f);
-  let G=document.querySelector('.lifes');if(!G){G=elm('div','lifes');$('gTables').firstChild.append(G)}G.append(c);
-  editField(f,{commit:v=>{if(!v)return '';goals.push({id:'g'+uid(),level:'life',period:'',parent:'',title:v,note:'',done:false,at:now(),u:now()});return true}})}
-
-/* drag the ends of a goal's bar to change its length, or (with a mouse) the bar itself to move it; snaps to weeks */
+/* drag a box to move it, or its ends to change its length; it snaps to weeks and can't cover its neighbours.
+   With a finger: the ends drag at once, the box itself after a short press (so the table can still be swiped). */
 let gDrag=null,gDragged=0;
-function gDragStart(e,id,y,mode){
-  const g=goalOf(id);if(!g||e.button>0||gDrag)return;
-  const row=e.currentTarget.closest('tr'),cells=[...row.cells].slice(1),W=cells.map(c=>c.dataset.w),on=cells.map(c=>c.classList.contains('on')),i0=on.indexOf(true),i1=on.lastIndexOf(true);
-  if(mode!=='move'){e.preventDefault();e.stopPropagation()}
-  gDrag={g,y,mode,row,cells,W,wrap:row.closest('.gwrap'),i0,i1,a:i0,b:i1,x0:e.clientX,x:e.clientX,pid:e.pointerId,live:mode!=='move'};
-  gDrag.from=dragIdx(e.clientX);if(gDrag.live){row.classList.add('drag');requestAnimationFrame(dragScroll)}}
+function boxDown(ev,el,id,key,y,mode){
+  const g=goalOf(id);if(!g||ev.button>0||gDrag||el.classList.contains('typing')||key==='new')return;
+  if(mode!=='move'){ev.stopPropagation();if(ev.pointerType==='mouse')ev.preventDefault()}
+  const p=key?g.plan[key]:null,[s,e]=p?[key,boxEnd(key,p)]:gWeeks(g),row=el.closest('tr'),cells=[...row.cells].slice(1),W=cells.map(c=>c.dataset.w);
+  const D=gDrag={g,key,mode,el,row,cells,W,wrap:row.closest('.gwrap'),s0:s,e0:e,s,e,i0:Math.max(0,W.indexOf(s)),x0:ev.clientX,y0:ev.clientY,x:ev.clientX,pid:ev.pointerId,live:false,moved:false,touch:ev.pointerType!=='mouse',
+    busy:key?Object.keys(g.plan).filter(k=>k!==key).map(k=>[k,boxEnd(k,g.plan[k])]):[]};
+  D.from=dragIdx(D.x);
+  if(D.touch&&mode==='move')D.timer=setTimeout(()=>{if(gDrag===D){dragLive();try{if(navigator.vibrate)navigator.vibrate(8)}catch(_){}}},280);
+  else if(D.touch)dragLive()}
+function dragLive(){const D=gDrag;D.live=true;D.el.classList.add('drag');D.row.classList.add('drag');requestAnimationFrame(dragScroll)}
 function dragIdx(x){const D=gDrag,r=D.cells[0].getBoundingClientRect(),z=D.cells[D.cells.length-1].getBoundingClientRect();return Math.max(0,Math.min(D.cells.length-1,Math.floor((x-r.left)/((z.right-r.left)/D.cells.length))))}
-// new dates; the first and last week stop at 1/1 and 12/31, so a whole-year goal stays a whole year
-function dragDates(){const D=gDrag,[a,b]=gDates(D.g);
-  if(D.mode==='move'){const n=(D.a-D.i0)*7;return n?[shift(a,n),shift(b,n)]:[a,b]}
-  const s=D.W[D.a],e=shift(D.W[D.b],6);
-  return [D.mode==='l'&&D.a!==D.i0?(s<D.y+'-01-01'?D.y+'-01-01':s):a,D.mode==='r'&&D.b!==D.i1?(e>D.y+'-12-31'?D.y+'-12-31':e):b]}
-function dragMove(){const D=gDrag,i=dragIdx(D.x);
-  if(D.mode==='l')D.a=Math.min(i,D.b);else if(D.mode==='r')D.b=Math.max(i,D.a);
-  else{const n=Math.max(-D.i0,Math.min(D.cells.length-1-D.i1,i-D.from));D.a=D.i0+n;D.b=D.i1+n}
-  D.cells.forEach((c,j)=>{c.classList.toggle('on',j>=D.a&&j<=D.b);c.classList.toggle('a',j===D.a);c.classList.toggle('b',j===D.b)});
-  const l=D.row.querySelector('.gh.l'),r=D.row.querySelector('.gh.r');if(l)D.cells[D.a].append(l);if(r)D.cells[D.b].append(r);
-  const [a,b]=dragDates();D.row.querySelector('.gd').textContent=md(a)+' – '+md(b)+' · '+Math.round((daysBetween(monday(a),monday(b))/7)+1)+' 周'}
+function dragMove(){const D=gDrag,i=dragIdx(D.x),last=D.W[D.W.length-1],u=UK(D.s0);let s=D.s0,e=D.e0;
+  if(D.mode==='l'){s=D.W[i]>e?e:D.W[i];for(const b of D.busy)if(b[1]<D.e0&&b[1]>=s)s=u.add(b[1],1)}
+  else if(D.mode==='r'){e=D.W[i]<s?s:D.W[i];for(const b of D.busy)if(b[0]>D.s0&&b[0]<=e)e=u.add(b[0],-1)}
+  else{let n=i-D.from;const lo=D.s0<D.W[0]?D.s0:D.W[0],hi=D.e0>last?D.e0:last;if(u.add(s,n)<lo)n=u.diff(s,lo);if(u.add(e,n)>hi)n=u.diff(e,hi);
+    s=u.add(s,n);e=u.add(e,n);if(D.busy.some(b=>b[0]<=e&&b[1]>=s))return}
+  if(s!==D.s0||e!==D.e0)D.moved=true;D.s=s;D.e=e;
+  const a=s<D.W[0]?0:D.W.indexOf(s),b=e>last?D.W.length-1:D.W.indexOf(e);D.el.style.setProperty('--off',a-D.i0);D.el.style.setProperty('--len',Math.max(1,b-a+1));
+  D.row.querySelector('.gd').textContent=u.label(s,e)+' · '+(u.diff(s,e)+1)+u.unit}
 function dragScroll(){const D=gDrag;if(!D||!D.live)return;const r=D.wrap.getBoundingClientRect(),n=D.wrap.querySelector('.stick').offsetWidth,d=D.x>r.right-36?9:D.x<r.left+n+24?-9:0;
   if(d&&Math.abs(D.x-D.x0)>5){const s=D.wrap.scrollLeft;D.wrap.scrollLeft+=d;if(D.wrap.scrollLeft!==s)dragMove()}requestAnimationFrame(dragScroll)}
 document.addEventListener('pointermove',e=>{const D=gDrag;if(!D||e.pointerId!==D.pid)return;D.x=e.clientX;
-  if(!D.live){if(Math.abs(D.x-D.x0)<6)return;D.live=true;D.row.classList.add('drag');requestAnimationFrame(dragScroll)}dragMove()});
-function dragEnd(e,ok){const D=gDrag;if(!D||(e&&e.pointerId!==D.pid))return;const [a,b]=dragDates(),[p,q]=gDates(D.g);gDrag=null;if(!D.live)return;gDragged=now();D.row.classList.remove('drag');
-  if(ok&&(a!==p||b!==q)){const g=goalOf(D.g.id);if(g){const B=undoPoint();g.start=a;g.end=b;g.period=gPeriod(g.level,a);g.u=now();save();render();toastU(B,md(a)+' – '+md(b));return}}renderGoals()}
+  if(!D.live){if(Math.abs(D.x-D.x0)<5&&Math.abs(e.clientY-D.y0)<8)return;
+    if(D.touch||Math.abs(D.x-D.x0)<5){if(D.touch){clearTimeout(D.timer);gDrag=null}return}dragLive()}
+  dragMove()});
+function dragEnd(e,ok){const D=gDrag;if(!D||(e&&e.pointerId!==D.pid))return;clearTimeout(D.timer);gDrag=null;D.el.classList.remove('drag');D.row.classList.remove('drag');if(!D.live)return;
+  if(D.moved||D.mode==='move')gDragged=now();
+  const g=goalOf(D.g.id);if(!ok||!g||(D.s===D.s0&&D.e===D.e0)){if(D.moved)renderGoals();return}
+  const B=undoPoint();
+  if(D.key){const n=UK(D.s).diff(D.s,D.e)+1;changePlan(g,p=>{const v={...p[D.key]};delete p[D.key];delete v.n;if(n>1)v.n=n;p[D.s]=v})}
+  else{const [a,b]=gDates(g),n=daysBetween(D.s0,D.s);if(D.mode==='move'){g.start=shift(a,n);g.end=shift(b,n)}else{if(D.s!==D.s0)g.start=wkStart(D.s);if(D.e!==D.e0)g.end=wkEnd(D.e)}g.period=gPeriod(g.level,g.start);g.u=now()}
+  save();render();toastU(B,UK(D.s).label(D.s,D.e))}
 document.addEventListener('pointerup',e=>dragEnd(e,true));document.addEventListener('pointercancel',e=>dragEnd(e,false));
+document.addEventListener('touchmove',e=>{if(gDrag&&gDrag.live)e.preventDefault()},{passive:false});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&gDrag)dragEnd(null,false)});
 // day page: what the goals ask for in the week being viewed
 function renderWeekPlans(){
   if(gEdit&&gEdit.el.isConnected)return;
   const box=$('wkGoals'),w=monday(cur),e=shift(w,6),rows=[];
-  for(const g of goals){if(g.level==='life')continue;const p=(g.plan||{})[w],[a,b]=gDates(g);
-    if(p)rows.push([p.t,g.title,!!p.d,v=>{setPlanText(g,w,{...p,d:v});save();render()},v=>{if(v===p.t)return '';setPlanText(g,w,v?{...p,t:v}:null);return v?true:'已清空这周的计划'}]);
+  for(const g of goals){if(g.level==='life')continue;const k=planAt(g,w),p=k&&g.plan[k],[a,b]=gDates(g);
+    if(p)rows.push([p.t,g.title,!!p.d,v=>{setPlanText(g,k,{...p,d:v});save();render()},v=>{if(v===p.t)return '';setPlanText(g,k,v?{...p,t:v}:null);return v?true:'已删除这个计划'}]);
     else if(g.level==='week'&&a<=e&&b>=w)rows.push([g.title,gRoot(g)!==g?gRoot(g).title:'周目标',!!g.done,v=>{g.done=v;g.u=now();save();render()},retitle(g)])}
   box.hidden=!rows.length;if(!rows.length)return;box.textContent='';
   const h=elm('h2','',(w===monday(todayKey())?'本周':'这周')+'目标');h.append(elm('em','',rows.filter(r=>r[2]).length+' / '+rows.length));
@@ -2107,6 +2166,11 @@ function openSheet(once){closeSheet();sheetMode(null);$('fOnce').checked=!!once;
   const h=new Date().getHours();$('fPeriod').value=h<11?'am':h<18?'day':'pm';if(!library.length)setTimeout(()=>$('fTitle').focus(),50)}
 function closeSheet(){editT=null;$('sheet').hidden=true;$('bkSheet').hidden=true;$('syncSheet').hidden=true;$('blkSheet').hidden=true;$('catSheet').hidden=true;$('goalSheet').hidden=true;$('moreSheet').hidden=true;$('keySheet').hidden=true;$('scrim').hidden=true}
 $('addBtn').onclick=()=>{const p=document.body.dataset.page;if(p==='goals')addGoalRow(weekYear(monday(todayKey())));else if(p==='library'){if(!libOpen)$('libNew').click();window.scrollTo(0,0);$('lTitle').focus()}else if(p==='templates')$('pAdd').click();else openSheet(cur>todayKey())};
+// desktop sidebar: fold to icons and back, remembered on this device
+function setSide(slim){document.documentElement.classList.toggle('slim',slim);const b=$('sideBtn');b.title=slim?'展开侧栏 (B)':'收起侧栏 (B)';b.setAttribute('aria-label',slim?'展开侧栏':'收起侧栏');b.setAttribute('aria-expanded',!slim);
+  for(const x of document.querySelectorAll('.bar-bottom .btn'))if(slim)x.title=x.textContent.trim().replace(/\d+$/,'');else x.removeAttribute('title')}
+let slim=false;try{slim=localStorage.getItem('routine.side')==='slim'}catch(_){}setSide(slim);
+$('sideBtn').onclick=()=>{slim=!slim;setSide(slim);try{localStorage.setItem('routine.side',slim?'slim':'')}catch(_){}};
 $('moreBtn').onclick=()=>{closeSheet();$('moreSheet').hidden=false;$('scrim').hidden=false};$('moreClose').onclick=()=>closeSheet();$('keyClose').onclick=()=>closeSheet();
 // while a sheet is open the page behind it can't be reached; closing puts the focus back where it was
 let lastFocus=null,wasOpen=false;
@@ -2125,6 +2189,7 @@ document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   const p=document.body.dataset.page,k=e.key.toLowerCase(),click=id=>{if(!$(id).disabled)$(id).click()};
   if(k==='n'){e.preventDefault();click('addBtn')}
+  else if(k==='b'){if(innerWidth>=1000)click('sideBtn')}
   else if(k==='t'){if(p==='week')click('wToday');else if(p==='goals')click('gToday');else openPage('main')}
   else if(k>='1'&&k<='6'&&k.length===1)openPage(['main','week','goals','year','templates','library'][k-1]);
   else if(k==='arrowleft'||k==='arrowright'){const L=k==='arrowleft',id={main:L?'prevDay':'nextDay',week:L?'wPrev':'wNext',year:L?'yPrev':'yNext'}[p];if(id){e.preventDefault();click(id)}}

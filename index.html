@@ -408,7 +408,26 @@ li+li::before{left:48px}
 .ptabs::-webkit-scrollbar{display:none}
 .ptabs button{flex:none;white-space:nowrap}
 .ptabs .add{color:var(--accent)}
-#tplPage #pCard{display:flex;flex-direction:column;gap:10px}
+#pCols{display:grid;grid-template-columns:repeat(var(--n,1),minmax(0,1fr));grid-template-rows:auto auto auto auto;gap:10px 18px;align-items:start}
+.pcol{display:grid;grid-template-columns:minmax(0,1fr);grid-row:1/span 4;grid-template-rows:auto auto auto auto;grid-template-rows:subgrid;gap:inherit;min-width:0}
+.pcol .cal{touch-action:pan-y}
+.pcol .pacts .del{margin-left:auto;font-size:13px}
+.hint .wide{display:none}
+@media (min-width:760px){
+  .hint .wide{display:inline}
+  #tplPage{max-width:none}
+  #pCols:not(.many){max-width:900px}
+  .ptabs button[aria-pressed]{display:inline-flex;align-items:center;gap:7px}
+  .ptabs button[aria-pressed]::before{content:"";width:14px;height:14px;box-sizing:border-box;border:1.5px solid var(--line-2);border-radius:4px;background:#fff center/10px no-repeat}
+  .ptabs button[aria-pressed=true]{color:var(--fg);border-bottom-color:var(--fg)}
+  .ptabs button[aria-pressed=true]::before{background-color:var(--accent);border-color:var(--accent);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6.5 5 9l4.5-6'/%3E%3C/svg%3E")}
+  /* side by side: names stay in sight, the hours are written once on the left */
+  .many .calbar{position:sticky;top:var(--ptop,50px);z-index:5;background:var(--bg);padding:4px 0}
+  .many.over{overflow-x:auto;grid-template-columns:repeat(var(--n),240px)}.many.over .calbar{position:static}
+  .many .pcol:not(:first-child) .hl span{display:none}
+  .many .pcol:not(:first-child) :is(.blks,.hl.half){left:0}
+  #pCols.many:not(.over){grid-template-columns:minmax(0,calc((100% - 48px - (var(--n) - 1)*18px)/var(--n) + 48px)) repeat(calc(var(--n) - 1),minmax(0,1fr))}
+}
 #tplPage .calbar .pname{flex:1;min-width:0}
 #tplPage .pname input{font:700 17px var(--f-body);letter-spacing:-.01em;border-bottom:1px solid transparent;padding:2px 0}
 #tplPage .pname input:hover{border-bottom-color:var(--line-2)}
@@ -434,7 +453,6 @@ li+li::before{left:48px}
 #tplPage .blk:hover .rh::after,#tplPage .blk.lift .rh::after{opacity:1}
 @media (hover:none){#tplPage .blk .rh::after{opacity:.6}}
 #tplPage .pacts .btn{flex:none;min-width:0}
-#tplPage .note .del{font-size:13px}
 /* board mode: the page stays put, only the calendar box scrolls */
 #weekPage.boardmode{height:100vh;height:calc(100dvh - env(safe-area-inset-top,0px));overflow:hidden;padding-bottom:12px;gap:14px}
 #weekPage.boardmode #wBoardBox{flex:1;min-height:0;display:flex;flex-direction:column}
@@ -505,7 +523,7 @@ li:hover .rowx,.rowx:focus-visible{opacity:1}
   body{padding-left:240px}
   .desk{display:flex!important}
   .wrap{max-width:1120px;padding:44px 56px 80px;gap:24px}
-  #libPage,#tplPage{max-width:820px}
+  #libPage{max-width:820px}
   #yearPage{max-width:1040px}
   #weekPage{max-width:1200px;padding-top:28px}
   .boardwrap{overflow:visible;margin-inline:0;padding-inline:0}
@@ -771,7 +789,7 @@ html.locked{overflow:hidden}
   #mainPage{grid-template-rows:repeat(11,auto) 1fr;row-gap:12px}
   #mainPage>#dayCol{grid-column:2;grid-row:1/span 12}
   #mainPage .pick h1{font-size:28px}
-  #libPage,#tplPage{max-width:900px}
+  #libPage{max-width:900px}
   #goalPage{max-width:1680px}
   .cell{aspect-ratio:1.4}
   .cell:not(.fut):not(.pad):hover{transform:none;box-shadow:0 0 0 1.5px var(--accent)}
@@ -1069,18 +1087,9 @@ tr.drag .gd{color:var(--accent);font-weight:600}
 <!-- ============ page: hourly routine templates ============ -->
 <main class="wrap" id="tplPage" hidden>
   <div class="topbar"><button class="back" id="tplBack" type="button">‹ 返回</button><h1>Routine 模板</h1></div>
-  <p class="hint">像日历一样按小时排好的一天，可以有好几套。点空白处添加；<b>按住</b>事项拖动可以换位置，拖底部的小横条可以拉长或缩短；轻点事项可以修改。</p>
-  <div class="vtabs ptabs" id="pChips" role="tablist" aria-label="选择模板"></div>
-  <div id="pCard">
-    <div class="calbar"><label class="pname"><input id="pName" maxlength="20" aria-label="模板名称"><span id="pCount"></span></label><button class="tbtn" id="pAdd" type="button">＋ 添加</button></div>
-    <div class="plegend" id="pLegend"></div>
-    <div class="calwrap"><div class="cal" id="cal" aria-label="模板时间表，点空白处添加"></div></div>
-  </div>
-  <div class="pacts">
-    <button class="btn" id="pApply" type="button">排进今天</button>
-    <button class="btn ghost" id="pDup" type="button">复制一份</button>
-  </div>
-  <p class="note"><button class="del" id="pDel" type="button">删除这个模板</button></p>
+  <p class="hint">像日历一样按小时排好的一天，可以有好几套。点空白处添加；<b>按住</b>事项拖动可以换位置，拖底部的小横条可以拉长或缩短；轻点事项可以修改。<span class="wide">勾选几套就并排显示几套。</span></p>
+  <div class="vtabs ptabs" id="pChips" aria-label="选择模板"></div>
+  <div id="pCols"></div>
 </main>
 
 <!-- ============ page: year calendar ============ -->
@@ -2021,7 +2030,13 @@ $('weekBack').onclick=back;
 /* ---------- page: calendar-style routine templates ---------- */
 const HH=56, D0=5, D1=24;            // px per hour, first and last hour shown
 const snap=m=>Math.round(m/15)*15;
-let curPat='', drag=null, blkEdit=null;
+let curPat='', drag=null, blkEdit=null; // curPat: the template last touched; adding and editing go there
+let pOn=[];try{pOn=JSON.parse(localStorage.getItem('routine.tpls')||'[]')||[]}catch(_){} // the ones standing side by side, kept on this device
+const pWide=matchMedia('(min-width:760px)'),pColEls=new Map();
+function savePOn(){try{localStorage.setItem('routine.tpls',JSON.stringify(pOn))}catch(_){}}
+pWide.addEventListener('change',()=>renderTpl());
+addEventListener('resize',()=>{if(!$('tplPage').hidden)pFit()});
+function pFit(){const C=$('pCols'),n=C.children.length;C.classList.toggle('over',n>1&&n*258-18>C.offsetWidth);$('tplPage').style.setProperty('--ptop',$('tplPage').querySelector('.topbar').offsetHeight-1+'px')}
 const pat=()=>patterns.find(p=>p.id===curPat)||patterns[0];
 function touchPat(p){p.u=now();save()}
 function layout(items){ // side-by-side columns for overlapping blocks
@@ -2035,22 +2050,53 @@ function layout(items){ // side-by-side columns for overlapping blocks
 }
 function renderTpl(){
   if($('tplPage').hidden||drag)return;
-  const P=pat(); if(P)curPat=P.id;
-  const C=$('pChips');C.textContent='';
-  for(const p of patterns){const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.textContent=p.name||'未命名';b.setAttribute('aria-selected',p.id===curPat?'true':'false');
-    b.onclick=()=>{curPat=p.id;renderTpl()};C.append(b)}
+  const wide=pWide.matches;let show=wide?patterns.filter(p=>pOn.includes(p.id)):[];
+  if(!show.length&&pat())show=[pat()];
+  if(!show.some(p=>p.id===curPat))curPat=show.length?show[0].id:'';
+  const C=$('pChips');C.textContent='';C.setAttribute('role',wide?'group':'tablist');
+  for(const p of patterns){const b=document.createElement('button'),on=show.includes(p);b.type='button';b.textContent=p.name||'未命名';
+    if(wide){b.setAttribute('aria-pressed',on?'true':'false');b.title=on?'不显示这套':'并排显示这套';
+      b.onclick=()=>{if(on&&show.length<2){toast('至少留一套');return}
+        pOn=show.map(x=>x.id).filter(id=>id!==p.id);if(!on){pOn.push(p.id);curPat=p.id}savePOn();renderTpl();C.children[patterns.indexOf(p)].focus()}}
+    else{b.setAttribute('role','tab');b.setAttribute('aria-selected',on?'true':'false');b.onclick=()=>{curPat=p.id;renderTpl()}}
+    C.append(b)}
   const add=document.createElement('button');add.type='button';add.className='add';add.textContent='＋ 新模板';
-  add.onclick=()=>{const p={id:'p-'+uid(),name:'新模板 '+(patterns.length+1),items:[],u:now()};patterns.push(p);curPat=p.id;save();renderTpl();setTimeout(()=>{$('pName').focus();$('pName').select()},50)};C.append(add);
-  $('pCard').hidden=!P;$('pApply').disabled=!P;$('pDup').hidden=!P;$('pDel').hidden=!P;
-  if(!P)return;
-  if(document.activeElement!==$('pName'))$('pName').value=P.name;
-  $('pCount').textContent=P.items.length+' 项';
-  const lg=$('pLegend');lg.textContent='';
+  add.onclick=()=>{const p={id:'p-'+uid(),name:'新模板 '+(patterns.length+1),items:[],u:now()};patterns.push(p);showPat(p.id);save();renderTpl();setTimeout(()=>{const i=pColEls.get(p.id).querySelector('.pname input');i.focus();i.select()},50)};C.append(add);
+  // columns are kept between redraws, so a name being typed isn't lost
+  for(const id of [...pColEls.keys()])if(!patterns.some(p=>p.id===id))pColEls.delete(id);
+  const box=$('pCols'),els=show.map(p=>{if(!pColEls.has(p.id))pColEls.set(p.id,patCol(p.id));return pColEls.get(p.id)});
+  if(els.length!==box.children.length||els.some((c,i)=>box.children[i]!==c))box.replaceChildren(...els);
+  box.style.setProperty('--n',els.length||1);box.classList.toggle('many',els.length>1);pFit();
+  show.forEach((p,i)=>fillCol(els[i],p));
+}
+// make a template visible next to the ones already shown
+function showPat(id){const base=pOn.filter(x=>patterns.some(p=>p.id===x));pOn=(base.length?base:[curPat].filter(Boolean)).filter(x=>x!==id).concat(id);curPat=id;savePOn()}
+function patCol(id){
+  const col=document.createElement('section');col.className='pcol';col.dataset.pat=id;
+  col.innerHTML='<div class="calbar"><label class="pname"><input maxlength="20" aria-label="模板名称"><span class="pcount"></span></label><button class="tbtn padd" type="button">＋ 添加</button></div><div class="plegend"></div><div class="calwrap"><div class="cal" aria-label="模板时间表，点空白处添加"></div></div><div class="pacts"><button class="btn papply" type="button"></button><button class="btn ghost pdup" type="button">复制一份</button><button class="del pdel" type="button">删除</button></div>';
+  const q=s=>col.querySelector(s),me=()=>{curPat=id;return patterns.find(p=>p.id===id)};
+  for(const ev of ['pointerdown','focusin','click'])col.addEventListener(ev,()=>{if(!drag)curPat=id},true);
+  q('.padd').onclick=()=>{me();openBlk(null,'09:00')};
+  // tap on an empty spot: add at that time
+  q('.cal').addEventListener('click',e=>{if(e.target.closest('.blk'))return;me();const r=q('.cal').getBoundingClientRect();
+    const m=Math.min(Math.max(Math.floor(((e.clientY-r.top)/HH*60+D0*60)/30)*30,D0*60),D1*60-30);openBlk(null,fromMin(m))});
+  const nm=q('.pname input');nm.addEventListener('change',()=>{const P=me();if(!P)return;const v=nm.value.trim()||'未命名';if(v!==P.name){P.name=v;touchPat(P);renderTpl()}});
+  q('.papply').onclick=()=>{const P=me();if(P)applyPat(P)};
+  q('.pdup').onclick=()=>{const P=me();if(!P)return;const c={id:'p-'+uid(),name:P.name+' 副本',u:now(),items:P.items.map(x=>({...x,id:uid()}))};patterns.push(c);showPat(c.id);save();renderTpl();toast('已复制，可以改名和修改')};
+  q('.pdel').onclick=e=>{const b=e.currentTarget,P=me();if(!P)return;
+    if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='确认删除';setTimeout(()=>{b.dataset.arm='';b.textContent='删除'},3000);return}
+    const B=undoPoint();patterns=patterns.filter(x=>x.id!==id);gone[id]=now();curPat='';save();renderTpl();toastU(B,'已删除模板「'+P.name+'」')};
+  return col}
+function fillCol(col,P){
+  const q=s=>col.querySelector(s),nm=q('.pname input');
+  if(document.activeElement!==nm)nm.value=P.name;
+  q('.pcount').textContent=P.items.length+' 项';
+  const lg=q('.plegend');lg.textContent='';
   for(const c of CATS){const n=P.items.filter(x=>catOf(x)===c.k).reduce((s,x)=>s+x.dur,0);if(!n)continue;
     const sp=document.createElement('span');sp.className='cat-'+c.k;
     const d=document.createElement('i');d.className='catdot';const hb=document.createElement('b');hb.textContent=(n%60?(n/60).toFixed(1):n/60)+'h';sp.append(d,c.name,hb);lg.append(sp)}
   // grid
-  const cal=$('cal');cal.textContent='';cal.style.height=(D1-D0)*HH+'px';
+  const cal=q('.cal');cal.textContent='';cal.style.height=(D1-D0)*HH+'px';
   for(let h=D0;h<D1;h++){
     const l=document.createElement('div');l.className='hl';l.style.top=(h-D0)*HH+'px';const sp=document.createElement('span');sp.textContent=pad(h)+':00';l.append(sp);cal.append(l);
     const hf=document.createElement('div');hf.className='hl half';hf.style.top=(h-D0+.5)*HH+'px';cal.append(hf)}
@@ -2073,7 +2119,7 @@ function renderTpl(){
     el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openBlk(x)}});
     layer.append(el)}
   const left=tplMissing(P).length,dn=cur===todayKey()?'今天':dayName(cur);
-  $('pApply').textContent=left?'把 '+left+' 项排进'+dn:dn+'都已排好';$('pApply').disabled=!left;
+  q('.papply').textContent=left?'把 '+left+' 项排进'+dn:dn+'都已排好';q('.papply').disabled=!left;
 }
 /* drag to move (press and hold on touch), drag the bottom bar to resize */
 function startDrag(e,x,el,mode){
@@ -2112,10 +2158,6 @@ function endDrag(e,cancel){
 document.addEventListener('pointerup',e=>endDrag(e,false));
 document.addEventListener('pointercancel',e=>endDrag(e,true));
 document.addEventListener('touchmove',e=>{if(drag&&drag.active)e.preventDefault()},{passive:false});
-// tap on an empty spot: add at that time
-$('cal').addEventListener('click',e=>{if(e.target.closest('.blk'))return;const r=$('cal').getBoundingClientRect();
-  const m=Math.min(Math.max(Math.floor(((e.clientY-r.top)/HH*60+D0*60)/30)*30,D0*60),D1*60-30);openBlk(null,fromMin(m))});
-$('pAdd').onclick=()=>openBlk(null,'09:00');
 function openBlk(x,start){
   const P=pat();if(!P)return;blkEdit=x?x.id:null;
   closeSheet();$('blkSheet').hidden=false;$('scrim').hidden=false;
@@ -2139,18 +2181,13 @@ $('blkForm').addEventListener('submit',e=>{e.preventDefault();const P=pat();if(!
   touchPat(P);closeSheet();renderTpl()});
 $('bDel').onclick=e=>{const b=e.currentTarget;if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='确认删除';setTimeout(()=>{b.dataset.arm='';b.textContent='从模板删除'},3000);return}
   b.dataset.arm='';b.textContent='从模板删除';const B=undoPoint(),P=pat();P.items=P.items.filter(y=>y.id!==blkEdit);touchPat(P);closeSheet();renderTpl();toastU(B,'已从模板删除')};
-$('pName').addEventListener('change',()=>{const P=pat();if(!P)return;const v=$('pName').value.trim()||'未命名';if(v!==P.name){P.name=v;touchPat(P);renderTpl()}});
 // put the whole template on the date being viewed (habits not in Routine yet are created)
 const tplMissing=P=>P.items.filter(x=>{const h=habits().find(y=>norm(y.title)===norm(x.title));return !h||!isPlanned(cur,h.id)});
-$('pApply').onclick=()=>{const P=pat();if(!P)return;const ids=[],B=undoPoint();
+function applyPat(P){const ids=[],B=undoPoint();
   for(const x of [...P.items].sort((a,b)=>toMin(a.start)-toMin(b.start))){let h=habits().find(y=>norm(y.title)===norm(x.title));
     if(!h){h={id:uid(),title:x.title,cat:catOf(x),when:approx(x),at:toMin(x.start),period:periodOf(x.start),since:cur,u:now()};tasks.push(h)}
     if(!isPlanned(cur,h.id))ids.push(h.id)}
-  setPlan(cur,ids,true);save();render();toastU(B,ids.length?'已把 '+ids.length+' 项排进'+dayName(cur):'都已经排好了')};
-$('pDup').onclick=()=>{const P=pat();if(!P)return;const c={id:'p-'+uid(),name:P.name+' 副本',u:now(),items:P.items.map(x=>({...x,id:uid()}))};patterns.push(c);curPat=c.id;save();renderTpl();toast('已复制，可以改名和修改')};
-$('pDel').onclick=e=>{const b=e.currentTarget,P=pat();if(!P)return;
-  if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='确认删除「'+P.name+'」';setTimeout(()=>{b.dataset.arm='';b.textContent='删除这个模板'},3000);return}
-  const B=undoPoint();patterns=patterns.filter(x=>x.id!==P.id);gone[P.id]=now();curPat='';b.dataset.arm='';b.textContent='删除这个模板';save();renderTpl();toastU(B,'已删除模板')};
+  setPlan(cur,ids,true);save();render();toastU(B,ids.length?'已把 '+ids.length+' 项排进'+dayName(cur):'都已经排好了')}
 $('tplBack').onclick=back;
 
 /* add sheet: reference a template */
@@ -2405,7 +2442,7 @@ function openEdit(kind,id){const src=kind==='task'?tasks:library;const x=src.fin
 function openSheet(once){closeSheet();sheetMode(null);$('fOnce').checked=!!once;$('fOnceTxt').textContent='只在 '+dayName(cur)+' 做一次（不每天重复）';$('sheet').hidden=false;$('scrim').hidden=false;$('fTitle').value='';$('fWhen').value='';$('fCat').value='life';picked=null;renderChips();syncSaveBox();renderRef();
   const h=new Date().getHours();$('fPeriod').value=h<11?'am':h<18?'day':'pm';if(!library.length)setTimeout(()=>$('fTitle').focus(),50)}
 function closeSheet(){editT=null;$('sheet').hidden=true;$('bkSheet').hidden=true;$('syncSheet').hidden=true;$('blkSheet').hidden=true;$('catSheet').hidden=true;$('goalSheet').hidden=true;$('moreSheet').hidden=true;$('keySheet').hidden=true;$('scrim').hidden=true}
-$('addBtn').onclick=()=>{const p=document.body.dataset.page;if(p==='goals')addGoalRow(weekYear(monday(todayKey())));else if(p==='library'){if(!libOpen)$('libNew').click();window.scrollTo(0,0);$('lTitle').focus()}else if(p==='templates')$('pAdd').click();else openSheet(cur>todayKey())};
+$('addBtn').onclick=()=>{const p=document.body.dataset.page;if(p==='goals')addGoalRow(weekYear(monday(todayKey())));else if(p==='library'){if(!libOpen)$('libNew').click();window.scrollTo(0,0);$('lTitle').focus()}else if(p==='templates')openBlk(null,'09:00');else openSheet(cur>todayKey())};
 // desktop sidebar: fold to icons and back, remembered on this device
 function setSide(slim){document.documentElement.classList.toggle('slim',slim);const b=$('sideBtn');b.title=slim?'展开侧栏 (B)':'收起侧栏 (B)';b.setAttribute('aria-label',slim?'展开侧栏':'收起侧栏');b.setAttribute('aria-expanded',!slim);
   for(const x of document.querySelectorAll('.bar-bottom .btn'))if(slim)x.title=x.textContent.trim().replace(/\d+$/,'');else x.removeAttribute('title')}

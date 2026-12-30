@@ -969,7 +969,7 @@ tr.drag .gd{color:var(--accent);font-weight:600}
   .months{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 /* two lines per goal: the plan above, week by week below */
-#goalPage .gt:not(.yr) td.w{height:25px}#goalPage .gt:not(.yr) tr.two td.w{height:35px}
+#goalPage:not(.fit) .gt:not(.yr) td.w{height:25px}#goalPage:not(.fit) .gt:not(.yr) tr.two td.w{height:35px}
 .gt tr.l2 td.w{border-top:1px dashed var(--line)}
 .l2 .gb:not(.typing){background:color-mix(in srgb,var(--gc) 20%,#fff);color:color-mix(in srgb,var(--gc) 82%,#000)}
 .l2 .gb.ok:not(.typing){background:color-mix(in srgb,var(--gc) 7%,#fff);color:color-mix(in srgb,var(--gc) 65%,#777)}
@@ -1107,7 +1107,7 @@ tr.drag .gd{color:var(--accent);font-weight:600}
 <main class="wrap" id="goalPage" hidden>
   <div class="topbar"><button class="back" id="goalBack" type="button">‹ 返回</button><h1><span class="sr">目标：</span><button class="fold" id="gLife" type="button">人生目标</button></h1><button class="mini ghost" id="gMore10" type="button">＋ 10 年</button><div class="seg" id="gTabs"><button type="button" data-v="wide">展开</button><button type="button" data-v="fit">全年</button></div><button class="ylink" id="gToday" type="button" style="margin:0">本周</button></div>
   <div id="gTables"></div>
-  <p class="note" id="gNote">人生目标按年份排，每个年度一张表按周排。点文本框或空着的周直接写，回车保存，Tab 到下一格；拖文本框移位，拖两端改长短；上下拖目标名字调整顺序（手机上先按住再拖）。每个目标有两行：上面一行写阶段，下面一行写每周具体做什么。「⋯」里可以设日期、上级目标和删除。</p>
+  <p class="note" id="gNote">人生目标按年份排，每个年度一张表按周排。点文本框或空着的周直接写，回车保存，Tab 到下一格；拖文本框移位，拖两端改长短；上下拖目标名字调整顺序（手机上先按住再拖）。「展开」时每个目标有两行：上面一行写阶段，下面一行写每周具体做什么。「⋯」里可以设日期、上级目标和删除。</p>
 </main>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1690,12 +1690,12 @@ function renderGoals(){
       const [gs,ge]=gWeeks(g),cells=cells4(tr,g,W,w=>(w>=gs&&w<=ge?' on':'')+(w===nowW?' now':''),w=>'第 '+weekNo(w)+' 周',y);
       const put=r=>{if(r)cells[W[r[1]]].append(r[0])};
       if(pl.length)for(const k in g.plan)put(gBox(g,k,y,W,k,boxEnd(k,g.plan[k]),g.plan[k]));else put(gBox(g,'',y,W,gs,ge,null));
-      Y.append(tr);
+      Y.append(tr);if(gFit)continue; // the whole year shows one line per goal
       const g2=line2(g),t2=el('tr',tr.className+' l2'),P2=g2.plan||{};t2.dataset.sub=g.id;t2.style.setProperty('--gc',gCol(g));td.rowSpan=2;
       const c2=cells4(t2,g2,W,w=>(w>=gs&&w<=ge?' on':'')+(w===nowW?' now':''),w=>'第 '+weekNo(w)+' 周，每周计划',y);
       for(const k in P2){const r=gBox(g2,k,y,W,k,boxEnd(k,P2[k]),P2[k]);if(r)c2[W[r[1]]].append(r[0])}
       // a line is only as high as its text needs
-      for(const [r,P] of [[tr,g.plan||{}],[t2,P2]])if(!gFit&&Object.keys(P).some(k=>(P[k].n||1)*5<P[k].t.length+(P[k].d?1:0)))r.classList.add('two');
+      for(const [r,P] of [[tr,g.plan||{}],[t2,P2]])if(Object.keys(P).some(k=>(P[k].n||1)*5<P[k].t.length+(P[k].d?1:0)))r.classList.add('two');
       Y.append(t2)}
     const ar=el('tr','addr'),at=el('td','stick');at.append(btn('gadd','＋ 添加目标',()=>addGoalRow(y)));const rest=el('td');rest.colSpan=W.length;ar.append(at,rest);Y.append(ar);
     T.append(Y);wrap.append(T);sec.append(wrap);sizeBar(wrap);wrap.scrollTop=keepTop[y]||0;
@@ -1733,7 +1733,7 @@ function fitText(){
   // measure everything first, then write, so the page is laid out once
   for(const tr of document.querySelectorAll('#gTables .gt:not(.yr) tbody tr')){
     const B=[...tr.querySelectorAll('.gb')];if(!B.length)continue;
-    const c0=tr.firstElementChild;rows.push({tr,end:tr.lastElementChild.offsetLeft+tr.lastElementChild.offsetWidth,start:c0.classList.contains('stick')?c0.offsetWidth:c0.offsetLeft,B:B.map(el=>({el,td:el.parentElement,x:el.parentElement.offsetLeft,w:el.offsetWidth})).sort((a,b)=>a.x-b.x)})}
+    const c0=tr.firstElementChild;rows.push({tr,end:tr.lastElementChild.offsetLeft+tr.lastElementChild.offsetWidth,start:c0.offsetWidth,B:B.map(el=>({el,td:el.parentElement,x:el.parentElement.offsetLeft,w:el.offsetWidth})).sort((a,b)=>a.x-b.x)})}
   for(const {tr,start,end,B} of rows){let from=start,two=false; // from: where free room to the left begins
     B.forEach((b,i)=>{const {el,td,x,w}=b,gl=el.querySelector('.gl'),x2=x+w,next=i+1<B.length?B[i+1].x:end;
       el.classList.remove('out');td.style.height='';const s=gl.dataset.t||gl.textContent;gl.dataset.t=s;gl.textContent=s;gl.className='gl';gl.style.height='';

@@ -1257,7 +1257,7 @@ const PERIODS=[{k:'am',name:'早晨',c:'var(--sun)'},{k:'day',name:'白天',c:'v
 const PNAME={am:'早晨',day:'白天',pm:'晚上'};
 const BUILTIN_CATS=[{k:'life',name:'生活习惯'},{k:'work',name:'工作'},{k:'research',name:'研究'},{k:'hobby',name:'兴趣'}];
 // colours a new category can use (text colour, light background)
-const PALETTE={red:['#96504C','#F4EEED'],yellow:['#C29A45','#F9F5EC'],pink:['#A7617C','#F6EFF2'],brown:['#7A5A48','#F2EEED'],gray:['#7B7A75','#F2F2F1'],green:['#3F7463','#ECF1EF'],blue:['#5479A3','#EEF2F6'],purple:['#84699A','#F3F0F5'],orange:['#AC6347','#F7EFED']};
+const PALETTE={red:['#96504C','#F4EEED'],yellow:['#C29A45','#F9F5EC'],pink:['#A7617C','#F6EFF2'],brown:['#7A5A48','#F2EEED'],gray:['#6F6E6A','#F2F2F1'],green:['#3F7463','#ECF1EF'],blue:['#5479A3','#EEF2F6'],purple:['#84699A','#F3F0F5'],orange:['#AC6347','#F7EFED']};
 const PKEYS=Object.keys(PALETTE);
 let CATS=[...BUILTIN_CATS], CNAME=Object.fromEntries(CATS.map(c=>[c.k,c.name])), catSig='';
 const catOf=x=>CNAME[x&&x.cat]?x.cat:'life';
@@ -1616,7 +1616,7 @@ const elm=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className
 const gOrd=g=>typeof g.o==='number'?g.o:g.at||0;
 // a goal's colour: its own, or else the one of the goal above it, or else green. Life goals and the goals right below them get the least used one
 // ten hues at one lightness and one strength, so they read as a set
-const GCOL={pine:'#3F7463',clay:'#AC6347',slate:'#5479A3',mauve:'#84699A',olive:'#6E7C41',plum:'#A7617C',teal:'#3C8086',indigo:'#4C5A8C',bronze:'#947030',rosewood:'#96504C'},GKEYS=Object.keys(GCOL);
+const GCOL={pine:'#3F7463',clay:'#AC6347',slate:'#5479A3',mauve:'#84699A',olive:'#6E7C41',plum:'#A7617C',teal:'#3C8086',indigo:'#4C5A8C',bronze:'#947030',rosewood:'#96504C',gray:'#6F6E6A'},GKEYS=Object.keys(GCOL);
 function gColors(){const top=goals.filter(g=>{const p=goalOf(g.parent);return !p||p.level==='life'}),n={};for(const g of top)if(GCOL[g.hue])n[g.hue]=(n[g.hue]||0)+1;
   for(const g of top.filter(g=>!GCOL[g.hue]).sort((a,b)=>(a.level==='life'?0:1)-(b.level==='life'?0:1)||(a.at||0)-(b.at||0)||(a.id<b.id?-1:1))){g.hue=GKEYS.reduce((x,k)=>(n[k]||0)<(n[x]||0)?k:x);n[g.hue]=(n[g.hue]||0)+1}}
 const gCol=g=>{for(let x=g,i=0;x&&i<6;x=goalOf(x.parent),i++)if(GCOL[x.hue])return GCOL[x.hue];return GCOL.pine};
@@ -1960,7 +1960,7 @@ const gDelReset=()=>{const b=$('gDel');b.dataset.arm='';b.textContent='删除'};
 let gLevelNow='life',gPick='',gPicked=false; // gPick: the colour chosen in the sheet, '' = like the goal above
 function gSwatches(){const par=gLevelNow!=='life'&&goalOf($('gParent').value),box=$('gSw');box.textContent='';
   $('gSwL').textContent='颜色'+(gPick?'':par&&par.level!=='life'?'（跟随上级，点一个单独指定）':'（自动）');
-  for(const k of GKEYS){const b=elm('button','sw');b.type='button';b.style.background=GCOL[k];b.setAttribute('aria-pressed',k===gPick?'true':'false');b.setAttribute('aria-label',{pine:'松绿',clay:'陶土',slate:'灰蓝',mauve:'灰紫',olive:'橄榄',plum:'玫瑰',teal:'黛青',indigo:'藏青',bronze:'赭黄',rosewood:'砖红'}[k]);b.title=b.getAttribute('aria-label');
+  for(const k of GKEYS){const b=elm('button','sw');b.type='button';b.style.background=GCOL[k];b.setAttribute('aria-pressed',k===gPick?'true':'false');b.setAttribute('aria-label',{pine:'松绿',clay:'陶土',slate:'灰蓝',mauve:'灰紫',olive:'橄榄',plum:'玫瑰',teal:'黛青',indigo:'藏青',bronze:'赭黄',rosewood:'砖红',gray:'石墨灰'}[k]);b.title=b.getAttribute('aria-label');
     b.onclick=()=>{gPick=gPick===k?'':k;gPicked=true;gSwatches();$('gSw').children[GKEYS.indexOf(k)].focus()};box.append(b)}}
 // any goal of a higher level can be the parent, shown with its path
 function gFillParents(level,val){const sel=$('gParent');sel.textContent='';sel.append(new Option('不指定',''));

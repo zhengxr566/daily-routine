@@ -833,13 +833,13 @@ html.locked{overflow:hidden}
 .gt td.w.now{box-shadow:inset 1.5px 0 0 var(--today)}
 .wp{position:absolute;inset:0;width:100%;border:0;background:none;padding:0;cursor:text;color:transparent;font-size:13px;border-radius:0}
 .wp:hover,.wp:focus-visible{background:var(--surface-2);color:var(--muted)}
-.gb{position:absolute;top:2px;bottom:2px;left:calc(var(--off,0)*(100% + 1px) + 2px);width:calc(var(--len)*(100% + 1px) - 5px);z-index:1;border-radius:5px;background:var(--gc,var(--g0));color:#fff;font:500 11.5px/1.3 var(--f-body);cursor:grab;overflow:clip;display:flex;align-items:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:box-shadow .15s,filter .15s}
+.gb{position:absolute;top:2px;bottom:2px;left:calc(var(--off,0)*(100% + 1px) + 2px);width:calc(var(--len)*(100% + 1px) - 5px);z-index:1;border-radius:5px;background:var(--gf,var(--gc,var(--g0)));color:var(--gi,#fff);font:500 11.5px/1.3 var(--f-body);cursor:grab;overflow:clip;display:flex;align-items:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:box-shadow .15s,filter .15s}
 .gb:hover{filter:brightness(1.08)}
 .gb:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .gb .gl{position:sticky;left:calc(var(--nw) + 2px);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;padding:0 6px;max-width:100%}
 .gb.bare{background:color-mix(in srgb,var(--gc,var(--g0)) 17%,#fff);color:color-mix(in srgb,var(--gc,var(--g0)) 75%,#fff)}
 .gb.bare .gl{font-weight:400}
-.gb.ok{background:color-mix(in srgb,var(--gc,var(--g0)) 24%,#fff);color:color-mix(in srgb,var(--gc,var(--g0)) 80%,#000)}
+.gb.ok{background:color-mix(in srgb,var(--gc,var(--g0)) var(--gk,24%),#fff);color:color-mix(in srgb,var(--gc,var(--g0)) 80%,#000)}
 .gb.ok .gl{opacity:.75}
 .gb.cl{border-top-left-radius:0;border-bottom-left-radius:0}.gb.cr{border-top-right-radius:0;border-bottom-right-radius:0}
 .gh{position:absolute;top:0;bottom:0;width:9px;cursor:ew-resize;touch-action:none;z-index:2}
@@ -848,7 +848,7 @@ html.locked{overflow:hidden}
 .gh.l::after{left:3px}.gh.r::after{right:3px}
 .gb:hover .gh::after,.gb.drag .gh::after{opacity:.7}
 @media (hover:none){.gh{width:15px}.gh::after{opacity:.5}}
-.gc{position:absolute;right:9px;bottom:2px;width:16px;height:16px;border:1.5px solid currentColor;border-radius:4px;background:var(--gc,var(--g0));color:#fff;font:700 10px/1 var(--f-body);padding:0;cursor:pointer;opacity:0;z-index:3;display:grid;place-items:center}
+.gc{position:absolute;right:9px;bottom:2px;width:16px;height:16px;border:1.5px solid currentColor;border-radius:4px;background:var(--gf,var(--gc,var(--g0)));color:var(--gi,#fff);font:700 10px/1 var(--f-body);padding:0;cursor:pointer;opacity:0;z-index:3;display:grid;place-items:center}
 .gc::after{content:"✓";opacity:0}
 .gb.ok .gc{background:#fff;color:var(--gc,var(--g0))}.gb.ok .gc::after{opacity:1}
 @media (hover:hover){.gb:not(.bare):hover .gc{opacity:1}}
@@ -1257,7 +1257,7 @@ const PERIODS=[{k:'am',name:'早晨',c:'var(--sun)'},{k:'day',name:'白天',c:'v
 const PNAME={am:'早晨',day:'白天',pm:'晚上'};
 const BUILTIN_CATS=[{k:'life',name:'生活习惯'},{k:'work',name:'工作'},{k:'research',name:'研究'},{k:'hobby',name:'兴趣'}];
 // colours a new category can use (text colour, light background)
-const PALETTE={red:['#96504C','#F4EEED'],yellow:['#C29A45','#F9F5EC'],pink:['#A7617C','#F6EFF2'],brown:['#7A5A48','#F2EEED'],gray:['#6F6E6A','#F2F2F1'],green:['#3F7463','#ECF1EF'],blue:['#5479A3','#EEF2F6'],purple:['#84699A','#F3F0F5'],orange:['#AC6347','#F7EFED']};
+const PALETTE={red:['#96504C','#F4EEED'],yellow:['#C29A45','#F9F5EC'],pink:['#A7617C','#F6EFF2'],brown:['#7A5A48','#F2EEED'],gray:['#7B7A75','#F2F2F1'],green:['#3F7463','#ECF1EF'],blue:['#5479A3','#EEF2F6'],purple:['#84699A','#F3F0F5'],orange:['#AC6347','#F7EFED']};
 const PKEYS=Object.keys(PALETTE);
 let CATS=[...BUILTIN_CATS], CNAME=Object.fromEntries(CATS.map(c=>[c.k,c.name])), catSig='';
 const catOf=x=>CNAME[x&&x.cat]?x.cat:'life';
@@ -1616,9 +1616,11 @@ const elm=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className
 const gOrd=g=>typeof g.o==='number'?g.o:g.at||0;
 // a goal's colour: its own, or else the one of the goal above it, or else green. Life goals and the goals right below them get the least used one
 // ten hues at one lightness and one strength, so they read as a set
-const GCOL={pine:'#3F7463',clay:'#AC6347',slate:'#5479A3',mauve:'#84699A',olive:'#6E7C41',plum:'#A7617C',teal:'#3C8086',indigo:'#4C5A8C',bronze:'#947030',rosewood:'#96504C',gray:'#6F6E6A'},GKEYS=Object.keys(GCOL);
+const GCOL={pine:'#3F7463',clay:'#AC6347',slate:'#5479A3',mauve:'#84699A',olive:'#6E7C41',plum:'#A7617C',teal:'#3C8086',indigo:'#4C5A8C',bronze:'#947030',rosewood:'#96504C',gray:'#CFCECA'},GKEYS=Object.keys(GCOL);
 function gColors(){const top=goals.filter(g=>{const p=goalOf(g.parent);return !p||p.level==='life'}),n={};for(const g of top)if(GCOL[g.hue])n[g.hue]=(n[g.hue]||0)+1;
   for(const g of top.filter(g=>!GCOL[g.hue]).sort((a,b)=>(a.level==='life'?0:1)-(b.level==='life'?0:1)||(a.at||0)-(b.at||0)||(a.id<b.id?-1:1))){g.hue=GKEYS.reduce((x,k)=>(n[k]||0)<(n[x]||0)?k:x);n[g.hue]=(n[g.hue]||0)+1}}
+// light grey is too pale for white text: dark text on the box, a deeper grey for tints and outlines
+const gPaint=(n,c)=>{const s=n.style;if(c!==GCOL.gray)return s.setProperty('--gc',c);s.setProperty('--gc','#7B7A75');s.setProperty('--gf',c);s.setProperty('--gi','#33352F');s.setProperty('--gk','10%')};
 const gCol=g=>{for(let x=g,i=0;x&&i<6;x=goalOf(x.parent),i++)if(GCOL[x.hue])return GCOL[x.hue];return GCOL.pine};
 function renderGoals(){
   if(gEdit&&gEdit.el.isConnected)return;
@@ -1649,7 +1651,7 @@ function renderGoals(){
     for(const y of LY){const d=Math.ceil((me.birth?y-me.birth:+y)/5),c='m'+d%2;if(d!==last){cell=el('th','mo '+c);cell.colSpan=1;cell.append(el('span','',(d?d*5-4:0)+'–'+d*5+(me.birth?' 岁':'')));r1.append(cell);last=d}else cell.colSpan++;
       const s=el('th','sub '+c+(y===ty?' now':''),y);s.append(el('small','',!me.birth?'– 岁':y<me.birth?'':(y-me.birth)+' 岁'));r2.append(s)}
     H.append(r1,r2);T.append(H);const Y=el('tbody');
-    for(const g of lives){const tr=el('tr',g.done?'is-done':''),td=el('td','stick'),nm=el('div','gname'),o=btn('gopen','',()=>editTitle(g.id,'life')),gt=el('div','gtx'),mine=subs.filter(x=>gRoot(x)===g),sm=el('small'),_=Object.assign(tr.dataset,{id:g.id,up:g.done?'done':'',d:0}),_c=tr.style.setProperty('--gc',gCol(g)),K=Object.keys(g.plan||{}).sort();
+    for(const g of lives){const tr=el('tr',g.done?'is-done':''),td=el('td','stick'),nm=el('div','gname'),o=btn('gopen','',()=>editTitle(g.id,'life')),gt=el('div','gtx'),mine=subs.filter(x=>gRoot(x)===g),sm=el('small'),_=Object.assign(tr.dataset,{id:g.id,up:g.done?'done':'',d:0}),_c=gPaint(tr,gCol(g)),K=Object.keys(g.plan||{}).sort();
       o.append(el('span','',g.title));o.dataset.title=g.id;if(g.note)o.title=g.note;
       const s=[K.length&&K[0]+' – '+K.map(k=>boxEnd(k,g.plan[k])).sort().pop(),mine.length&&'目标 '+mine.filter(x=>x.done).length+'/'+mine.length].filter(Boolean).join(' · ');
       sm.append(el('span','gd',s||g.note||'点右边的年份写计划'));gt.append(o,sm);nm.append(check(g),gt,dots(g));td.append(nm);tr.append(td);
@@ -1682,7 +1684,7 @@ function renderGoals(){
       const s=el('th','sub '+c+(w===nowW?' now':''),weekNo(w)+(gFit?'':'周'));s.append(el('small','',md(w)));s.title='第 '+weekNo(w)+' 周　'+md(w)+' – '+md(shift(w,6));r2.append(s)}
     H.append(r1,r2);T.append(H);
     const Y=el('tbody');
-    for(const [g,depth] of rows){const [a,b]=gDates(g),tr=el('tr','lv-'+g.level+(g.done?' is-done':'')),td=el('td','stick'),nm=el('div','gname');nm.style.paddingLeft=depth*14+'px';Object.assign(tr.dataset,{id:g.id,up:up(g),d:depth});tr.style.setProperty('--gc',gCol(g));
+    for(const [g,depth] of rows){const [a,b]=gDates(g),tr=el('tr','lv-'+g.level+(g.done?' is-done':'')),td=el('td','stick'),nm=el('div','gname');nm.style.paddingLeft=depth*14+'px';Object.assign(tr.dataset,{id:g.id,up:up(g),d:depth});gPaint(tr,gCol(g));
       const o=btn('gopen','',()=>editTitle(g.id,y)),gt=el('div','gtx'),root=gRoot(g),pl=gPlans(g),al=[...pl,...Object.values(g.plan2||{})],late=!g.done&&b<t;if(g.note)o.title=g.note;
       o.append(el('span','',g.title));o.dataset.title=g.id;
       const sm=el('small',late?'late':'');sm.append(el('span','gd',(late?'已过期 · ':'')+md(a)+' – '+md(b)+(al.length?' · '+al.filter(p=>p.d).length+'/'+al.length:'')));
@@ -1692,7 +1694,7 @@ function renderGoals(){
       const put=r=>{if(r)cells[W[r[1]]].append(r[0])};
       if(pl.length)for(const k in g.plan)put(gBox(g,k,y,W,k,boxEnd(k,g.plan[k]),g.plan[k]));else put(gBox(g,'',y,W,gs,ge,null));
       Y.append(tr);if(gFit)continue; // the whole year shows one line per goal
-      const g2=line2(g),t2=el('tr',tr.className+' l2'),P2=g2.plan||{};t2.dataset.sub=g.id;t2.style.setProperty('--gc',gCol(g));td.rowSpan=2;
+      const g2=line2(g),t2=el('tr',tr.className+' l2'),P2=g2.plan||{};t2.dataset.sub=g.id;gPaint(t2,gCol(g));td.rowSpan=2;
       const c2=cells4(t2,g2,W,w=>(w>=gs&&w<=ge?' on':'')+(w===nowW?' now':''),w=>'第 '+weekNo(w)+' 周，每周计划',y);
       for(const k in P2){const r=gBox(g2,k,y,W,k,boxEnd(k,P2[k]),P2[k]);if(r)c2[W[r[1]]].append(r[0])}
       // a line is only as high as its text needs
@@ -1954,13 +1956,13 @@ function renderWeekPlans(){
     else if(!p2&&g.level==='week'&&a<=e&&b>=w)rows.push([g.title,gRoot(g)!==g?gRoot(g).title:'周目标',!!g.done,v=>{g.done=v;g.u=now();save();render()},retitle(g)]);for(const r of rows.slice(n0))r.push(gCol(g))}
   box.hidden=!rows.length;if(!rows.length)return;box.textContent='';
   const h=elm('h2','',(w===monday(todayKey())?'本周':'这周')+'目标');h.append(elm('em','',rows.filter(r=>r[2]).length+' / '+rows.length));
-  const ul=elm('ul');for(const [t,s,d,fn,op,col] of rows){const li=elm('li',d?'is-done':''),c=elm('input','chk'),x=elm('button','t');c.type='checkbox';c.checked=d;c.setAttribute('aria-label',t);c.onchange=()=>fn(c.checked);x.type='button';x.title='点一下修改';x.onclick=()=>editInline(x.firstChild,t,op,200);x.append(elm('span','title',t),elm('span','meta',s));li.style.setProperty('--gc',col);li.append(c,x);ul.append(li)}
+  const ul=elm('ul');for(const [t,s,d,fn,op,col] of rows){const li=elm('li',d?'is-done':''),c=elm('input','chk'),x=elm('button','t');c.type='checkbox';c.checked=d;c.setAttribute('aria-label',t);c.onchange=()=>fn(c.checked);x.type='button';x.title='点一下修改';x.onclick=()=>editInline(x.firstChild,t,op,200);x.append(elm('span','title',t),elm('span','meta',s));gPaint(li,col);li.append(c,x);ul.append(li)}
   box.append(h,ul)}
 const gDelReset=()=>{const b=$('gDel');b.dataset.arm='';b.textContent='删除'};
 let gLevelNow='life',gPick='',gPicked=false; // gPick: the colour chosen in the sheet, '' = like the goal above
 function gSwatches(){const par=gLevelNow!=='life'&&goalOf($('gParent').value),box=$('gSw');box.textContent='';
   $('gSwL').textContent='颜色'+(gPick?'':par&&par.level!=='life'?'（跟随上级，点一个单独指定）':'（自动）');
-  for(const k of GKEYS){const b=elm('button','sw');b.type='button';b.style.background=GCOL[k];b.setAttribute('aria-pressed',k===gPick?'true':'false');b.setAttribute('aria-label',{pine:'松绿',clay:'陶土',slate:'灰蓝',mauve:'灰紫',olive:'橄榄',plum:'玫瑰',teal:'黛青',indigo:'藏青',bronze:'赭黄',rosewood:'砖红',gray:'石墨灰'}[k]);b.title=b.getAttribute('aria-label');
+  for(const k of GKEYS){const b=elm('button','sw');b.type='button';b.style.background=GCOL[k];b.setAttribute('aria-pressed',k===gPick?'true':'false');b.setAttribute('aria-label',{pine:'松绿',clay:'陶土',slate:'灰蓝',mauve:'灰紫',olive:'橄榄',plum:'玫瑰',teal:'黛青',indigo:'藏青',bronze:'赭黄',rosewood:'砖红',gray:'浅灰'}[k]);b.title=b.getAttribute('aria-label');
     b.onclick=()=>{gPick=gPick===k?'':k;gPicked=true;gSwatches();$('gSw').children[GKEYS.indexOf(k)].focus()};box.append(b)}}
 // any goal of a higher level can be the parent, shown with its path
 function gFillParents(level,val){const sel=$('gParent');sel.textContent='';sel.append(new Option('不指定',''));
